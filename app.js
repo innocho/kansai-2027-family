@@ -241,6 +241,9 @@
           const thumbHtml = item.thumb
             ? `<div class="tl-thumb-wrap"><img class="tl-thumb" src="${item.thumb}" alt="${item.thumbAlt || item.title}" loading="lazy" /></div>`
             : "";
+          const pollSlotHtml = item.pollAfter
+            ? `<div class="tl-poll-slot" id="poll-${item.pollAfter}" data-poll-slot="${item.pollAfter}"></div>`
+            : "";
           return `
             <article class="tl-item ${item.highlight ? "highlight" : ""}">
               <span class="tl-dot" aria-hidden="true"></span>
@@ -261,11 +264,15 @@
               ${tipHtml}
               ${linksHtml}
             </article>
+            ${pollSlotHtml}
           `;
         })
         .join("");
 
-      bodyHtml = `<div class="timeline">${itemsHtml}</div>${day.hasDay1Extras ? renderDay1Extras() : ""}`;
+      const voteSummarySlot = day.hasDay1Extras
+        ? `<div class="vote-summary-slot" id="vote-summary"></div>`
+        : "";
+      bodyHtml = `<div class="timeline">${itemsHtml}</div>${voteSummarySlot}${day.hasDay1Extras ? renderDay1Extras() : ""}`;
     } else {
       bodyHtml = `
         <div class="card tbd-card">
@@ -320,6 +327,12 @@
         renderDayPanel();
       });
     });
+
+    // Mount inline polls & vote summary if Day 1 is rendered
+    if (day.hasDay1Extras) {
+      mountVoteSummaryShell();
+      syncAllVoteUI();
+    }
   }
 
   /* ---------- 5. Interactive Leaflet Map ---------- */
@@ -698,7 +711,7 @@
     });
     const base = `${window.location.origin}${window.location.pathname}`;
     const token = Object.keys(clean).length ? encodeVotes(clean) : "";
-    return token ? `${base}?v=${token}#vote` : `${base}#vote`;
+    return token ? `${base}?v=${token}#poll-q1` : `${base}#poll-q1`;
   }
 
   function buildKakaoSummaryText() {
@@ -726,19 +739,8 @@
     return lines.join("\n");
   }
 
-  function renderVoteSection() {
-    const pillsEl = document.getElementById("voterPills");
-    const questionsEl = document.getElementById("pollQuestions");
-    const memoEl = document.getElementById("voteMemo");
-    const statusRowEl = document.getElementById("memberStatusRow");
-    const tallyEl = document.getElementById("tallyList");
-    const memoWallEl = document.getElementById("memoWall");
-    if (!pillsEl || !questionsEl || !tallyEl) return;
-
-    const currentEntry = state.votes[state.activeVoter] || {};
-
-    // Voter selector pills
-    pillsEl.innerHTML = data.familyMembers
+  function buildVoterPillsHtml() {
+    return data.familyMembers
       .map((m) => {
         const active = m.id === state.activeVoter ? "active" : "";
         const done = hasAnyVote(state.votes[m.id]);
@@ -750,78 +752,269 @@
         `;
       })
       .join("");
+  }
 
-    pillsEl.querySelectorAll(".voter-pill").forEach((btn) => {
+  function bindVoterPills(container) {
+    if (!container) return;
+    container.querySelectorAll(".voter-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeVoter = btn.dataset.voter;
-        renderVoteSection();
+        syncAllVoteUI();
       });
     });
+  }
 
-    // Questions
-    questionsEl.innerHTML = data.pollQuestions
-      .map((q) => {
-        const selectedId = currentEntry[q.id];
-        const briefingHtml =
-          Array.isArray(q.briefing) && q.briefing.length
-            ? `
-              <div class="poll-briefing">
-                <div class="poll-briefing-title">📌 투표 전 사전 설명</div>
-                <ul class="poll-briefing-list">
-                  ${q.briefing.map((line) => `<li>${line}</li>`).join("")}
-                </ul>
-              </div>
-            `
-            : "";
-        return `
-          <div class="poll-q">
-            <div class="poll-q-head">
-              <span class="poll-q-num ${q.bonus ? "bonus" : ""}">${q.badge}</span>
-              <h3 class="poll-q-title">${q.title}</h3>
-            </div>
-            <p class="poll-q-sub">${q.sub}</p>
-            ${briefingHtml}
-            <div class="poll-options">
-              ${q.options
-                .map((opt) => {
-                  const sel = selectedId === opt.id ? "selected" : "";
-                  return `
-                    <button type="button" class="poll-opt ${sel}" data-qid="${q.id}" data-oid="${opt.id}">
-                      <span class="poll-radio" aria-hidden="true"></span>
-                      <span>
-                        <div class="poll-opt-title">${opt.title}</div>
-                        <div class="poll-opt-desc">${opt.desc}</div>
-                      </span>
-                    </button>
-                  `;
-                })
-                .join("")}
-            </div>
+  function renderInlinePollSlot(slotEl) {
+    const qid = slotEl.dataset.pollSlot;
+    const q = data.pollQuestions.find((item) => item.id === qid);
+    if (!q) return;
+
+    const currentEntry = state.votes[state.activeVoter] || {};
+    const selectedId = currentEntry[q.id];
+    const briefingHtml =
+      Array.isArray(q.briefing) && q.briefing.length
+        ? `
+          <div class="poll-briefing">
+            <div class="poll-briefing-title">📌 투표 전 사전 설명</div>
+            <ul class="poll-briefing-list">
+              ${q.briefing.map((line) => `<li>${line}</li>`).join("")}
+            </ul>
           </div>
+        `
+        : "";
+
+    const optionsHtml = q.options
+      .map((opt) => {
+        const sel = selectedId === opt.id ? "selected" : "";
+        const voters = data.familyMembers.filter((m) => (state.votes[m.id] || {})[q.id] === opt.id);
+        const miniTags = voters.length
+          ? `<div class="tl-poll-mini-tally">${voters.map((v) => `<span class="voter-tag">${v.emoji} ${v.label}</span>`).join("")}</div>`
+          : "";
+        return `
+          <button type="button" class="poll-opt ${sel}" data-qid="${q.id}" data-oid="${opt.id}">
+            <span class="poll-radio" aria-hidden="true"></span>
+            <span class="poll-opt-body">
+              <div class="poll-opt-title">${opt.title}</div>
+              <div class="poll-opt-desc">${opt.desc}</div>
+              ${miniTags}
+            </span>
+          </button>
         `;
       })
       .join("");
 
-    questionsEl.querySelectorAll(".poll-opt").forEach((btn) => {
+    const footerJump =
+      q.id === "q3"
+        ? `<div class="tl-poll-foot"><a href="#vote-summary" class="tl-poll-jump-summary">👇 아래에서 한마디 남기고 카톡 공유하기</a></div>`
+        : `<div class="tl-poll-foot"><span class="tl-poll-foot-hint">선택 즉시 자동 저장됩니다 · 아래 투표 ②까지 고른 뒤 카톡으로 공유해 주세요</span></div>`;
+
+    slotEl.innerHTML = `
+      <span class="tl-dot tl-poll-dot" aria-hidden="true">🗳️</span>
+      <div class="tl-poll-card">
+        <div class="tl-poll-banner">
+          <span class="tl-poll-kicker">FAMILY POLL · 여기서 잠깐! 가족 의견 투표</span>
+        </div>
+        <div class="tl-poll-voter-row">
+          <span class="tl-poll-voter-label">누구의 의견?</span>
+          <div class="voter-pills compact" role="radiogroup" aria-label="가족 구성원 선택">${buildVoterPillsHtml()}</div>
+        </div>
+        <div class="poll-q-head">
+          <span class="poll-q-num">${q.badge}</span>
+          <h3 class="poll-q-title">${q.title}</h3>
+        </div>
+        <p class="poll-q-sub">${q.sub}</p>
+        ${briefingHtml}
+        <div class="poll-options">${optionsHtml}</div>
+        ${footerJump}
+      </div>
+    `;
+
+    bindVoterPills(slotEl);
+    slotEl.querySelectorAll(".poll-opt").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const qid = btn.dataset.qid;
+        const targetQid = btn.dataset.qid;
         const oid = btn.dataset.oid;
         if (!state.votes[state.activeVoter]) state.votes[state.activeVoter] = {};
-        state.votes[state.activeVoter][qid] = oid;
+        state.votes[state.activeVoter][targetQid] = oid;
         saveVotes();
-        renderVoteSection();
+        syncAllVoteUI();
       });
     });
+  }
 
-    // Memo input
+  function mountVoteSummaryShell() {
+    const wrap = document.getElementById("vote-summary");
+    if (!wrap) return;
+
+    wrap.innerHTML = `
+      <div class="vote-summary-grid">
+        <div class="card vote-form-card">
+          <div class="card-head">
+            <span class="card-icon">🗳️</span>
+            <div>
+              <h3 class="card-title">투표 마무리 &amp; 가족 카톡방 공유</h3>
+              <p class="card-sub">위 2개 투표 선택 후 한마디를 남겨 카톡방에 붙여넣어 주세요</p>
+            </div>
+          </div>
+
+          <div class="vote-confirmed-banner" role="note">
+            <span class="vote-confirmed-badge">✅ 사전 확정</span>
+            <span>짐 보관 = <strong>ecbo cloak 사전예약</strong>(빅에코 산노미야역 앞점) · 저녁 = <strong>봇카케노 타쿠</strong> 우선(대기 10분 초과 시 빗쿠리동키)</span>
+          </div>
+
+          <div class="voter-bar">
+            <span class="voter-bar-label">누구의 의견인가요?</span>
+            <div class="voter-pills" id="summaryVoterPills" role="radiogroup" aria-label="가족 구성원 선택"></div>
+          </div>
+
+          <div class="memo-field">
+            <label for="voteMemo" class="memo-label">💬 가족에게 남길 한마디 (선택)</label>
+            <textarea id="voteMemo" rows="2" maxlength="160" placeholder="예: 1월이라 추우니까 저녁 후엔 택시 타자! / 롯코산 야경 꼭 가보고 싶어"></textarea>
+          </div>
+
+          <div class="vote-actions">
+            <button type="button" class="btn-primary-vote" id="copyVoteBtn">
+              📋 내 투표 + 누적 링크 복사 (카톡 붙여넣기)
+            </button>
+            <button type="button" class="btn-secondary-vote" id="nativeShareVoteBtn">
+              ↗ 카톡으로 바로 공유
+            </button>
+          </div>
+          <p class="card-footnote" id="voteStatusHint">
+            ※ 복사된 링크를 다음 가족이 열면 기존 투표에 자동으로 합쳐져 집계판에 표시됩니다.
+          </p>
+        </div>
+
+        <div class="card vote-board-card">
+          <div class="card-head board-head">
+            <div class="board-head-left">
+              <span class="card-icon">📊</span>
+              <div>
+                <h3 class="card-title">가족 의견 집계판</h3>
+                <p class="card-sub">참여한 가족의 선택을 한눈에 비교해요</p>
+              </div>
+            </div>
+            <button type="button" class="btn-reset-vote" id="resetVoteBtn" title="이 기기 투표 초기화">초기화</button>
+          </div>
+
+          <div class="member-status-row" id="memberStatusRow"></div>
+          <div class="tally-list" id="tallyList"></div>
+          <div class="memo-wall" id="memoWall"></div>
+        </div>
+      </div>
+    `;
+
+    const memoEl = document.getElementById("voteMemo");
+    memoEl?.addEventListener("input", () => {
+      if (!state.votes[state.activeVoter]) state.votes[state.activeVoter] = {};
+      state.votes[state.activeVoter].memo = memoEl.value;
+      saveVotes();
+      renderMemoWall();
+      renderMemberStatusRow();
+      updateAllVoterDots();
+    });
+
+    const copyBtn = document.getElementById("copyVoteBtn");
+    copyBtn?.addEventListener("click", async () => {
+      const entry = state.votes[state.activeVoter];
+      if (!hasAnyVote(entry)) {
+        showToast("먼저 위 1일차 투표에서 1개 이상 선택해 주세요!");
+        return;
+      }
+      const msg = buildKakaoSummaryText();
+      const copied = await copyTextSafe(msg);
+      if (copied) {
+        showToast("내 투표와 누적 링크가 복사되었어요! 가족 카톡방에 붙여넣으세요.");
+      } else {
+        window.prompt("아래 내용을 복사해 가족 카톡방에 붙여넣으세요:", msg);
+      }
+    });
+
+    const shareBtn = document.getElementById("nativeShareVoteBtn");
+    shareBtn?.addEventListener("click", async () => {
+      const entry = state.votes[state.activeVoter];
+      if (!hasAnyVote(entry)) {
+        showToast("먼저 위 1일차 투표에서 1개 이상 선택해 주세요!");
+        return;
+      }
+      const msg = buildKakaoSummaryText();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "2027 오사카·고베 가족여행 투표",
+            text: msg
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      const copied = await copyTextSafe(msg);
+      if (copied) {
+        showToast("카톡에 붙여넣을 수 있도록 복사했어요!");
+      } else {
+        window.prompt("아래 내용을 복사해 가족 카톡방에 붙여넣으세요:", msg);
+      }
+    });
+
+    const resetBtn = document.getElementById("resetVoteBtn");
+    resetBtn?.addEventListener("click", () => {
+      if (!window.confirm("이 기기에 저장된 가족 투표 기록을 모두 초기화할까요?")) return;
+      state.votes = {};
+      saveVotes();
+      if (window.location.search) {
+        window.history.replaceState({}, "", `${window.location.pathname}#poll-q1`);
+      }
+      syncAllVoteUI();
+      showToast("투표 기록이 초기화되었습니다.");
+    });
+  }
+
+  function updateAllVoterDots() {
+    document.querySelectorAll(".voter-pill[data-voter]").forEach((pill) => {
+      const memberId = pill.dataset.voter;
+      const done = hasAnyVote(state.votes[memberId]);
+      const existingDot = pill.querySelector(".voted-dot");
+      if (done && !existingDot) {
+        const dot = document.createElement("span");
+        dot.className = "voted-dot";
+        dot.title = "투표 완료";
+        pill.appendChild(dot);
+      } else if (!done && existingDot) {
+        existingDot.remove();
+      }
+    });
+  }
+
+  function syncAllVoteUI() {
+    // 1. Inline poll cards inside timeline
+    document.querySelectorAll("[data-poll-slot]").forEach((slotEl) => {
+      renderInlinePollSlot(slotEl);
+    });
+
+    // 2. Summary voter pills
+    const summaryPillsEl = document.getElementById("summaryVoterPills");
+    if (summaryPillsEl) {
+      summaryPillsEl.innerHTML = buildVoterPillsHtml();
+      bindVoterPills(summaryPillsEl);
+    }
+
+    // 3. Memo input (preserve focus)
+    const memoEl = document.getElementById("voteMemo");
+    const currentEntry = state.votes[state.activeVoter] || {};
     if (memoEl && document.activeElement !== memoEl) {
       memoEl.value = currentEntry.memo || "";
     }
 
-    // Member completion chips
+    // 4. Member chips, tally bars, memo wall
     renderMemberStatusRow();
+    renderTallyList();
+    renderMemoWall();
+  }
 
-    // Tally bars (percentage per question based on votes cast on that question)
+  function renderTallyList() {
+    const tallyEl = document.getElementById("tallyList");
+    if (!tallyEl) return;
     tallyEl.innerHTML = data.pollQuestions
       .map((q) => {
         const qVotersCount = data.familyMembers.filter(
@@ -848,9 +1041,6 @@
         return `<div class="tally-q"><div class="tally-q-title">${q.badge} · ${q.title}</div>${rows}</div>`;
       })
       .join("");
-
-    // Memo wall
-    renderMemoWall();
   }
 
   function renderMemberStatusRow() {
@@ -916,92 +1106,40 @@
       .replace(/"/g, "&quot;");
   }
 
-  function initVoteSection() {
-    loadVotes();
-    renderVoteSection();
+  function jumpToFirstPoll(smooth = true) {
+    if (state.activeDay !== "day1") {
+      state.activeDay = "day1";
+      renderDayTabs();
+      renderDayPanel();
+    }
+    const target = document.getElementById("poll-q1");
+    target?.scrollIntoView({ behavior: smooth ? "smooth" : "instant", block: "start" });
+  }
 
-    const memoEl = document.getElementById("voteMemo");
-    memoEl?.addEventListener("input", () => {
-      if (!state.votes[state.activeVoter]) state.votes[state.activeVoter] = {};
-      state.votes[state.activeVoter].memo = memoEl.value;
-      saveVotes();
-      // Update memo wall, member chips, and active pill dot without losing focus
-      renderMemoWall();
-      renderMemberStatusRow();
-      const activePill = document.querySelector(`.voter-pill[data-voter="${state.activeVoter}"]`);
-      if (activePill) {
-        const done = hasAnyVote(state.votes[state.activeVoter]);
-        const existingDot = activePill.querySelector(".voted-dot");
-        if (done && !existingDot) {
-          const dot = document.createElement("span");
-          dot.className = "voted-dot";
-          dot.title = "투표 완료";
-          activePill.appendChild(dot);
-        } else if (!done && existingDot) {
-          existingDot.remove();
-        }
-      }
+  function initVoteJumpLinks() {
+    document.querySelectorAll("[data-jump-vote]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        jumpToFirstPoll(true);
+      });
     });
+  }
 
-    const copyBtn = document.getElementById("copyVoteBtn");
-    copyBtn?.addEventListener("click", async () => {
-      const entry = state.votes[state.activeVoter];
-      if (!hasAnyVote(entry)) {
-        showToast("먼저 1개 이상 항목을 선택해 주세요!");
-        return;
-      }
-      const msg = buildKakaoSummaryText();
-      const copied = await copyTextSafe(msg);
-      if (copied) {
-        showToast("내 투표와 누적 링크가 복사되었어요! 가족 카톡방에 붙여넣으세요.");
-      } else {
-        window.prompt("아래 내용을 복사해 가족 카톡방에 붙여넣으세요:", msg);
-      }
-    });
-
-    const shareBtn = document.getElementById("nativeShareVoteBtn");
-    shareBtn?.addEventListener("click", async () => {
-      const entry = state.votes[state.activeVoter];
-      if (!hasAnyVote(entry)) {
-        showToast("먼저 1개 이상 항목을 선택해 주세요!");
-        return;
-      }
-      const msg = buildKakaoSummaryText();
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "2027 오사카·고베 가족여행 투표",
-            text: msg
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-      const copied = await copyTextSafe(msg);
-      if (copied) {
-        showToast("카톡에 붙여넣을 수 있도록 복사했어요!");
-      } else {
-        window.prompt("아래 내용을 복사해 가족 카톡방에 붙여넣으세요:", msg);
-      }
-    });
-
-    const resetBtn = document.getElementById("resetVoteBtn");
-    resetBtn?.addEventListener("click", () => {
-      if (!window.confirm("이 기기에 저장된 가족 투표 기록을 모두 초기화할까요?")) return;
-      state.votes = {};
-      saveVotes();
-      if (window.location.search) {
-        window.history.replaceState({}, "", `${window.location.pathname}#vote`);
-      }
-      renderVoteSection();
-      showToast("투표 기록이 초기화되었습니다.");
-    });
+  function handleInitialHashScroll() {
+    const hash = window.location.hash;
+    if (hash === "#vote" || hash === "#poll-q1") {
+      requestAnimationFrame(() => jumpToFirstPoll(false));
+    } else if (hash === "#poll-q3" || hash === "#vote-summary") {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(hash.slice(1));
+        el?.scrollIntoView({ behavior: "instant", block: "start" });
+      });
+    }
   }
 
   /* ---------- 8. Sticky Nav Active Spy ---------- */
   function initNavSpy() {
-    const links = Array.from(document.querySelectorAll(".sticky-nav .nav-link"));
+    const links = Array.from(document.querySelectorAll(".sticky-nav .nav-link:not([data-jump-vote])"));
     const sections = links
       .map((a) => document.querySelector(a.getAttribute("href")))
       .filter(Boolean);
@@ -1027,9 +1165,11 @@
   updateDDay();
   initShare();
   renderWeekStrip();
-  initVoteSection();
+  loadVotes();
+  initVoteJumpLinks();
   renderDayTabs();
   renderDayPanel();
+  handleInitialHashScroll();
   initMap();
   initPhrases();
   renderPayments();
