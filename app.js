@@ -123,17 +123,21 @@
     return `${n.toLocaleString("ko-KR")}엔`;
   }
 
-  // 1·2순위 식당: 해당 지점의 타베로그 사진첩(원문)으로만 연결 (사진 복제·핫링크 없음)
-  function renderFoodLinks(tabelogId, mapQuery) {
+  // 식당: 해당 지점의 타베로그 사진첩(원문)으로만 연결 (사진 복제·핫링크 없음)
+  // mapQuery를 생략하면 지도 링크를 넣지 않음 (일정 카드는 item.links에 지도가 이미 있음)
+  function renderFoodLinks(tabelogId, mapQuery, placeName = "이 지점") {
+    const mapHtml = mapQuery
+      ? `
+                <a class="pill-link" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener">🗺️ 구글 지도</a>`
+      : "";
     const album = `https://tabelog.com/hyogo/A2801/A280101/${tabelogId}/dtlphotolst`;
     return `
               <div class="food-links">
                 <a class="pill-link" href="${album}/1/smp2/" target="_blank" rel="noopener">🍽️ 음식 사진</a>
                 <a class="pill-link" href="${album}/3/smp2/" target="_blank" rel="noopener">📷 매장 내부 사진</a>
-                <a class="pill-link" href="${album}/4/smp2/" target="_blank" rel="noopener">🚪 입구·외관 사진</a>
-                <a class="pill-link" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener">🗺️ 구글 지도</a>
+                <a class="pill-link" href="${album}/4/smp2/" target="_blank" rel="noopener">🚪 입구·외관 사진</a>${mapHtml}
               </div>
-              <p class="food-links-src">사진 출처: 타베로그(食べログ)의 이 지점 사진첩 · 새 탭에서 열려요</p>`;
+              <p class="food-links-src">사진 출처: 타베로그(食べログ)의 ${placeName} 사진첩 · 새 탭에서 열려요</p>`;
   }
 
   function renderDay1Extras() {
@@ -242,6 +246,9 @@
           const tipHtml = item.tip
             ? `<div class="tl-tip ${item.tipType === "warn" ? "tip-warn" : ""}">${item.tip}</div>`
             : "";
+          const photosHtml = item.tabelog
+            ? `<div class="tl-photos">${renderFoodLinks(item.tabelog.id, "", item.tabelog.name)}</div>`
+            : "";
           const linksHtml =
             item.links && item.links.length
               ? `<div class="tl-links">${item.links
@@ -317,6 +324,7 @@
                 ${thumbHtml}
               </div>
               ${tipHtml}
+              ${photosHtml}
               ${linksHtml}
             </article>
             ${pollSlotHtml}
