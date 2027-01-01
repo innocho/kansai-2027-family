@@ -19,7 +19,7 @@
   <!-- Leaflet Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Hero Section -->
@@ -80,10 +80,13 @@
     <div class="container hero-inner">
       <div class="hero-top-bar">
         <span class="badge badge-dday" id="ddayBadge">D-14</span>
-        <button type="button" class="btn-share" id="shareBtn" aria-label="링크 복사">
-          <span class="btn-share-icon" aria-hidden="true">↗</span>
-          <span>가족에게 링크 복사</span>
-        </button>
+        <div class="hero-top-actions">
+          <a href="#vote" class="btn-vote-jump">🗳️ 가족 의견 투표</a>
+          <button type="button" class="btn-share" id="shareBtn" aria-label="링크 복사">
+            <span class="btn-share-icon" aria-hidden="true">↗</span>
+            <span>링크 복사</span>
+          </button>
+        </div>
       </div>
 
       <p class="hero-eyebrow">2027 WINTER FAMILY TRIP · KOBE &amp; OSAKA</p>
@@ -106,6 +109,7 @@
   <nav class="sticky-nav" aria-label="주요 섹션 이동">
     <div class="container sticky-nav-inner">
       <a href="#overview" class="nav-link active">여행 개요</a>
+      <a href="#vote" class="nav-link nav-link-accent">🗳️ 가족 투표</a>
       <a href="#itinerary" class="nav-link">일자별 일정</a>
       <a href="#map-section" class="nav-link">인터랙티브 지도</a>
       <a href="#phrases" class="nav-link">일본어 카드</a>
@@ -200,8 +204,69 @@
           </article>
         </div>
 
-        <!-- 5-Day Summary Strip -->
-        <div class="week-strip" id="weekStrip" role="list" aria-label="5일 일정 요약"></div>
+        <!-- Confirmed Days Summary Strip -->
+        <div class="week-strip" id="weekStrip" role="list" aria-label="확정 일정 요약"></div>
+      </div>
+    </section>
+
+    <!-- Section 1.5: Family Opinion & Vote Board -->
+    <section class="section section-vote" id="vote">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">FAMILY POLL · 의견 모으기</span>
+          <h2 class="section-title">우리 가족 1일차 핵심 쟁점 투표</h2>
+          <p class="section-desc">
+            본인을 선택하고 1일차 핵심 쟁점에 투표해 주세요. 아래 버튼으로 가족 카톡방에 공유하면
+            <strong>다음 가족이 그 링크를 열었을 때 투표가 자동으로 합쳐집니다.</strong>
+          </p>
+        </div>
+
+        <div class="vote-layout">
+          <!-- Left: Ballot Form -->
+          <div class="card vote-form-card">
+            <div class="voter-bar">
+              <span class="voter-bar-label">누구의 의견인가요?</span>
+              <div class="voter-pills" id="voterPills" role="radiogroup" aria-label="가족 구성원 선택"></div>
+            </div>
+
+            <div class="poll-questions" id="pollQuestions"></div>
+
+            <div class="memo-field">
+              <label for="voteMemo" class="memo-label">💬 가족에게 남길 한마디 (선택)</label>
+              <textarea id="voteMemo" rows="2" maxlength="160" placeholder="예: 1월이라 추우니까 저녁 후엔 택시 타자! / 저녁은 비프카츠 먹고 싶어"></textarea>
+            </div>
+
+            <div class="vote-actions">
+              <button type="button" class="btn-primary-vote" id="copyVoteBtn">
+                📋 내 투표 + 누적 링크 복사 (카톡 붙여넣기)
+              </button>
+              <button type="button" class="btn-secondary-vote" id="nativeShareVoteBtn">
+                ↗ 카톡으로 바로 공유
+              </button>
+            </div>
+            <p class="card-footnote" id="voteStatusHint">
+              ※ 항목을 선택하면 즉시 저장되며, 복사된 메시지에는 내 의견 요약과 누적 집계 링크가 함께 들어갑니다.
+            </p>
+          </div>
+
+          <!-- Right: Live Family Tally Board -->
+          <div class="card vote-board-card">
+            <div class="card-head board-head">
+              <div class="board-head-left">
+                <span class="card-icon">📊</span>
+                <div>
+                  <h3 class="card-title">가족 의견 집계판</h3>
+                  <p class="card-sub">참여한 가족의 선택을 한눈에 비교해요</p>
+                </div>
+              </div>
+              <button type="button" class="btn-reset-vote" id="resetVoteBtn" title="이 기기 투표 초기화">초기화</button>
+            </div>
+
+            <div class="member-status-row" id="memberStatusRow"></div>
+            <div class="tally-list" id="tallyList"></div>
+            <div class="memo-wall" id="memoWall"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -211,7 +276,7 @@
         <div class="section-header">
           <span class="section-kicker">DAY-BY-DAY PLAN</span>
           <h2 class="section-title">일자별 상세 일정표</h2>
-          <p class="section-desc">날짜를 선택해 시간표, 교통·비용, 현장 플랜 B와 지도 링크를 확인하세요. 2~4일차는 확정 시 바로 업데이트됩니다.</p>
+          <p class="section-desc">확정된 1일차(고베)와 5일차(귀국) 상세 일정, 교통·비용, 현장 플랜 B와 지도 링크를 확인하세요.</p>
         </div>
 
         <div class="day-tabs" id="dayTabs" role="tablist" aria-label="여행 일차 선택"></div>
@@ -317,7 +382,7 @@
     <div class="container footer-inner">
       <div>
         <div class="footer-brand">2027 WINTER KANSAI · FAMILY GUIDE</div>
-        <p class="footer-note">2027년 1월 15일(금) ~ 19일(화) · 4박 5일 가족여행 전용 가이드 · 2~4일차 확정 후 지속 업데이트 예정</p>
+        <p class="footer-note">2027년 1월 15일(금) ~ 19일(화) · 4박 5일 가족여행 전용 가이드 · 확정 일정(1일차·5일차) 기준</p>
         <div class="powered-badge" aria-label="Powered by Antigravity and Gemini">
           <span class="powered-spark" aria-hidden="true">✦</span>
           <span>Powered by <strong>Antigravity</strong> · <strong>Gemini</strong></span>
@@ -346,7 +411,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
