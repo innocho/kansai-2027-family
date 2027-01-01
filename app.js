@@ -598,32 +598,12 @@
     updateProgress();
   }
 
-  /* ---------- 7.5. Family Poll & Relay Share ---------- */
+  /* ---------- 7.5. Family Poll & Live Google Sheets Sync ---------- */
   const VOTE_STORAGE_KEY = "kansai_2027_family_votes_v1";
-
-  function encodeVotes(obj) {
-    try {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
-      let bin = "";
-      bytes.forEach((b) => (bin += String.fromCharCode(b)));
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    } catch (_) {
-      return "";
-    }
-  }
-
-  function decodeVotes(str) {
-    try {
-      const pad = str.length % 4 ? "=".repeat(4 - (str.length % 4)) : "";
-      const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/") + pad);
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      return parsed && typeof parsed === "object" ? parsed : {};
-    } catch (_) {
-      return {};
-    }
-  }
+  let memoSaveTimer = null;
+  let syncStatus = "loading"; // 'loading' | 'synced' | 'saving' | 'offline'
+  let latestSaveSeq = 0;
+  let activeSaveCount = 0;
 
   function hasAnyVote(entry) {
     if (!entry) return false;
@@ -641,83 +621,194 @@
     if (typeof raw.memo === "string" && raw.memo.trim()) {
       out.memo = raw.memo.slice(0, 160);
     }
+    if (typeof raw.updatedAt === "string" && raw.updatedAt) {
+      out.updatedAt = raw.updatedAt;
+    }
     return out;
   }
 
-  function loadVotes() {
+  function sanitizeVotesMap(rawMap) {
     const validMembers = new Set(data.familyMembers.map((m) => m.id));
-    let local = {};
+    const cleanMap = {};
+    if (!rawMap || typeof rawMap !== "object") return cleanMap;
+    Object.keys(rawMap).forEach((memberId) => {
+      if (validMembers.has(memberId)) {
+        const clean = sanitizeVoteEntry(rawMap[memberId]);
+        if (hasAnyVote(clean)) cleanMap[memberId] = clean;
+      }
+    });
+    return cleanMap;
+  }
+
+  function loadVotesLocal() {
     try {
       const parsed = JSON.parse(localStorage.getItem(VOTE_STORAGE_KEY) || "{}");
-      if (parsed && typeof parsed === "object") {
-        Object.keys(parsed).forEach((memberId) => {
-          if (validMembers.has(memberId)) {
-            const clean = sanitizeVoteEntry(parsed[memberId]);
-            if (hasAnyVote(clean)) local[memberId] = clean;
-          }
-        });
-      }
+      state.votes = sanitizeVotesMap(parsed);
     } catch (_) {
-      local = {};
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    const encoded = params.get("v");
-    let fromUrl = {};
-    let mergedFromUrlCount = 0;
-    if (encoded) {
-      const decoded = decodeVotes(encoded);
-      Object.keys(decoded).forEach((memberId) => {
-        if (validMembers.has(memberId)) {
-          const clean = sanitizeVoteEntry(decoded[memberId]);
-          if (hasAnyVote(clean)) {
-            fromUrl[memberId] = clean;
-            mergedFromUrlCount += 1;
-          }
-        }
-      });
-    }
-
-    // Merge URL votes on top of local votes per member so relay links accumulate everyone's answers
-    const merged = { ...local };
-    Object.keys(fromUrl).forEach((memberId) => {
-      merged[memberId] = { ...(merged[memberId] || {}), ...fromUrl[memberId] };
-    });
-
-    state.votes = merged;
-    saveVotes();
-
-    // Pick first unvoted member by default if URL brought existing votes
-    if (mergedFromUrlCount > 0) {
-      const nextUnvoted = data.familyMembers.find((m) => !hasAnyVote(state.votes[m.id]));
-      if (nextUnvoted) state.activeVoter = nextUnvoted.id;
-      showToast(`가족 ${mergedFromUrlCount}명의 투표가 합쳐졌어요! 이어서 투표해 주세요.`);
+      state.votes = {};
     }
   }
 
-  function saveVotes() {
+  function saveVotesLocal() {
     try {
       localStorage.setItem(VOTE_STORAGE_KEY, JSON.stringify(state.votes));
     } catch (_) {}
   }
 
-  function buildShareUrlWithVotes() {
-    const clean = {};
-    data.familyMembers.forEach((m) => {
-      const sanitized = sanitizeVoteEntry(state.votes[m.id]);
-      if (hasAnyVote(sanitized)) {
-        clean[m.id] = sanitized;
+  function setSyncStatus(status) {
+    syncStatus = status;
+    const pill = document.getElementById("syncStatusPill");
+    if (!pill) return;
+    pill.classList.remove("is-saving", "is-offline");
+    if (status === "loading") {
+      pill.classList.add("is-saving");
+      pill.textContent = "⏳ 최신 투표 불러오는 중...";
+    } else if (status === "saving") {
+      pill.classList.add("is-saving");
+      pill.textContent = "⏳ 구글 시트에 저장 중...";
+    } else if (status === "offline") {
+      pill.classList.add("is-offline");
+      pill.textContent = "⚠️ 오프라인 (이 기기에만 임시 저장)";
+    } else {
+      pill.textContent = "🟢 실시간 저장 연결됨";
+    }
+  }
+
+  async function fetchVotesFromServer(showNotice = false) {
+    if (!data.voteApiUrl) {
+      setSyncStatus("offline");
+      return;
+    }
+    setSyncStatus("loading");
+    try {
+      const res = await fetch(data.voteApiUrl, {
+        method: "GET",
+        cache: "no-store"
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json || !json.ok) throw new Error("Invalid response");
+
+      const memoEl = document.getElementById("voteMemo");
+      const isEditingMemo = memoEl && document.activeElement === memoEl;
+      const liveMemoDraft = isEditingMemo ? memoEl.value : null;
+
+      state.votes = sanitizeVotesMap(json.votes);
+      if (liveMemoDraft !== null) {
+        if (!state.votes[state.activeVoter]) state.votes[state.activeVoter] = {};
+        state.votes[state.activeVoter].memo = liveMemoDraft;
       }
-    });
-    const base = `${window.location.origin}${window.location.pathname}`;
-    const token = Object.keys(clean).length ? encodeVotes(clean) : "";
-    return token ? `${base}?v=${token}#poll-q1` : `${base}#poll-q1`;
+      saveVotesLocal();
+      setSyncStatus("synced");
+      syncAllVoteUI();
+      if (showNotice) {
+        showToast("최신 가족 투표 현황을 불러왔어요!");
+      }
+    } catch (_) {
+      setSyncStatus("offline");
+      if (showNotice) {
+        showToast("서버 연결이 불안정해요. 잠시 후 다시 시도해 주세요.");
+      }
+    }
+  }
+
+  async function saveMemberVoteToServer(memberId, { showToastOnDone = false } = {}) {
+    if (!data.voteApiUrl) {
+      setSyncStatus("offline");
+      return false;
+    }
+    const entry = state.votes[memberId] || {};
+    const mySeq = ++latestSaveSeq;
+    activeSaveCount += 1;
+    setSyncStatus("saving");
+    try {
+      const res = await fetch(data.voteApiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "save",
+          member: memberId,
+          q1: entry.q1 || "",
+          q3: entry.q3 || "",
+          memo: (entry.memo || "").trim()
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json || !json.ok) throw new Error("Save failed");
+
+      const serverVotes = sanitizeVotesMap(json.votes);
+      const memoEl = document.getElementById("voteMemo");
+      const isEditingMemo = memoEl && document.activeElement === memoEl;
+      const liveMemoDraft = isEditingMemo ? memoEl.value : null;
+
+      if (mySeq === latestSaveSeq) {
+        // Latest response: authoritative for all members
+        state.votes = serverVotes;
+      } else {
+        // Stale response: merge other members only, preserve newer local edits for memberId
+        const localMemberCopy = state.votes[memberId];
+        state.votes = { ...serverVotes };
+        if (localMemberCopy) state.votes[memberId] = localMemberCopy;
+      }
+
+      if (liveMemoDraft !== null) {
+        if (!state.votes[state.activeVoter]) state.votes[state.activeVoter] = {};
+        state.votes[state.activeVoter].memo = liveMemoDraft;
+      }
+      saveVotesLocal();
+      activeSaveCount = Math.max(0, activeSaveCount - 1);
+      if (activeSaveCount === 0) setSyncStatus("synced");
+      syncAllVoteUI();
+      if (showToastOnDone) {
+        showToast("구글 시트에 저장되었어요! 가족 모두에게 실시간 공유됩니다.");
+      }
+      return true;
+    } catch (_) {
+      activeSaveCount = Math.max(0, activeSaveCount - 1);
+      setSyncStatus("offline");
+      showToast("실시간 저장에 실패했어요. 네트워크 확인 후 [내 의견 저장]을 눌러주세요.");
+      return false;
+    }
+  }
+
+  async function resetVotesOnServer() {
+    if (!data.voteApiUrl) {
+      state.votes = {};
+      saveVotesLocal();
+      syncAllVoteUI();
+      return;
+    }
+    setSyncStatus("saving");
+    try {
+      const res = await fetch(data.voteApiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "reset" })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json || !json.ok) throw new Error("Reset failed");
+
+      state.votes = sanitizeVotesMap(json.votes);
+      saveVotesLocal();
+      setSyncStatus("synced");
+      syncAllVoteUI();
+      showToast("구글 시트의 모든 가족 투표 기록이 초기화되었습니다.");
+    } catch (_) {
+      setSyncStatus("offline");
+      showToast("초기화 중 네트워크 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+
+  function buildPermanentPollUrl() {
+    return `${window.location.origin}${window.location.pathname}#poll-q1`;
   }
 
   function buildKakaoSummaryText() {
     const member = data.familyMembers.find((m) => m.id === state.activeVoter) || data.familyMembers[0];
     const entry = state.votes[member.id] || {};
-    const lines = [`🗳️ [${member.label}의 2027 오사카·고베 투표]`];
+    const lines = [`🗳️ [${member.label}의 2027 오사카·고베 투표 완료!]`];
 
     data.pollQuestions.forEach((q) => {
       const picked = q.options.find((o) => o.id === entry[q.id]);
@@ -734,8 +825,8 @@
 
     lines.push("");
     lines.push(`📊 현재 참여(${votedNames.length}/4): ${votedNames.join(", ") || "없음"}`);
-    lines.push("👇 아래 링크를 열면 내 투표가 합쳐져 보여요 (이어서 투표하기):");
-    lines.push(buildShareUrlWithVotes());
+    lines.push("👇 아래 링크에서 실시간 집계 확인 & 투표하기:");
+    lines.push(buildPermanentPollUrl());
     return lines.join("\n");
   }
 
@@ -836,8 +927,9 @@
         const oid = btn.dataset.oid;
         if (!state.votes[state.activeVoter]) state.votes[state.activeVoter] = {};
         state.votes[state.activeVoter][targetQid] = oid;
-        saveVotes();
+        saveVotesLocal();
         syncAllVoteUI();
+        saveMemberVoteToServer(state.activeVoter);
       });
     });
   }
@@ -852,8 +944,8 @@
           <div class="card-head">
             <span class="card-icon">🗳️</span>
             <div>
-              <h3 class="card-title">투표 마무리 &amp; 가족 카톡방 공유</h3>
-              <p class="card-sub">위 2개 투표 선택 후 한마디를 남겨 카톡방에 붙여넣어 주세요</p>
+              <h3 class="card-title">투표 마무리 &amp; 가족 카톡방 알리기</h3>
+              <p class="card-sub">위 2개 투표 선택 후 한마디를 남겨 저장·공유해 주세요</p>
             </div>
           </div>
 
@@ -873,15 +965,18 @@
           </div>
 
           <div class="vote-actions">
+            <button type="button" class="btn-save-vote" id="saveVoteBtn">
+              💾 내 의견 저장
+            </button>
             <button type="button" class="btn-primary-vote" id="copyVoteBtn">
-              📋 내 투표 + 누적 링크 복사 (카톡 붙여넣기)
+              📋 카톡에 투표 알리기 (복사)
             </button>
             <button type="button" class="btn-secondary-vote" id="nativeShareVoteBtn">
               ↗ 카톡으로 바로 공유
             </button>
           </div>
           <p class="card-footnote" id="voteStatusHint">
-            ※ 복사된 링크를 다음 가족이 열면 기존 투표에 자동으로 합쳐져 집계판에 표시됩니다.
+            ※ 선택 즉시 구글 시트에 자동 저장되어 가족 모두에게 실시간 공유됩니다.
           </p>
         </div>
 
@@ -891,10 +986,17 @@
               <span class="card-icon">📊</span>
               <div>
                 <h3 class="card-title">가족 의견 집계판</h3>
-                <p class="card-sub">참여한 가족의 선택을 한눈에 비교해요</p>
+                <p class="card-sub">구글 시트와 실시간으로 동기화됩니다</p>
               </div>
             </div>
-            <button type="button" class="btn-reset-vote" id="resetVoteBtn" title="이 기기 투표 초기화">초기화</button>
+          </div>
+
+          <div class="board-sync-bar">
+            <span class="sync-pill" id="syncStatusPill">🟢 실시간 저장 연결됨</span>
+            <div class="board-sync-actions">
+              <button type="button" class="btn-sync-refresh" id="refreshVoteBtn" title="최신 투표 불러오기">🔄 새로고침</button>
+              <button type="button" class="btn-reset-vote" id="resetVoteBtn" title="전체 투표 초기화">초기화</button>
+            </div>
           </div>
 
           <div class="member-status-row" id="memberStatusRow"></div>
@@ -904,14 +1006,36 @@
       </div>
     `;
 
+    setSyncStatus(syncStatus);
+
     const memoEl = document.getElementById("voteMemo");
     memoEl?.addEventListener("input", () => {
       if (!state.votes[state.activeVoter]) state.votes[state.activeVoter] = {};
       state.votes[state.activeVoter].memo = memoEl.value;
-      saveVotes();
+      saveVotesLocal();
       renderMemoWall();
       renderMemberStatusRow();
       updateAllVoterDots();
+      const voterId = state.activeVoter;
+      clearTimeout(memoSaveTimer);
+      memoSaveTimer = setTimeout(() => {
+        memoSaveTimer = null;
+        saveMemberVoteToServer(voterId);
+      }, 900);
+    });
+
+    const saveBtn = document.getElementById("saveVoteBtn");
+    saveBtn?.addEventListener("click", async () => {
+      const entry = state.votes[state.activeVoter];
+      if (!hasAnyVote(entry)) {
+        showToast("먼저 위 1일차 투표에서 1개 이상 선택하거나 메모를 입력해 주세요!");
+        return;
+      }
+      if (memoSaveTimer) {
+        clearTimeout(memoSaveTimer);
+        memoSaveTimer = null;
+      }
+      await saveMemberVoteToServer(state.activeVoter, { showToastOnDone: true });
     });
 
     const copyBtn = document.getElementById("copyVoteBtn");
@@ -921,10 +1045,15 @@
         showToast("먼저 위 1일차 투표에서 1개 이상 선택해 주세요!");
         return;
       }
+      if (memoSaveTimer) {
+        clearTimeout(memoSaveTimer);
+        memoSaveTimer = null;
+        await saveMemberVoteToServer(state.activeVoter);
+      }
       const msg = buildKakaoSummaryText();
       const copied = await copyTextSafe(msg);
       if (copied) {
-        showToast("내 투표와 누적 링크가 복사되었어요! 가족 카톡방에 붙여넣으세요.");
+        showToast("투표 요약과 사이트 링크가 복사되었어요! 가족 카톡방에 붙여넣으세요.");
       } else {
         window.prompt("아래 내용을 복사해 가족 카톡방에 붙여넣으세요:", msg);
       }
@@ -936,6 +1065,11 @@
       if (!hasAnyVote(entry)) {
         showToast("먼저 위 1일차 투표에서 1개 이상 선택해 주세요!");
         return;
+      }
+      if (memoSaveTimer) {
+        clearTimeout(memoSaveTimer);
+        memoSaveTimer = null;
+        await saveMemberVoteToServer(state.activeVoter);
       }
       const msg = buildKakaoSummaryText();
       if (navigator.share) {
@@ -957,16 +1091,19 @@
       }
     });
 
+    const refreshBtn = document.getElementById("refreshVoteBtn");
+    refreshBtn?.addEventListener("click", () => {
+      fetchVotesFromServer(true);
+    });
+
     const resetBtn = document.getElementById("resetVoteBtn");
     resetBtn?.addEventListener("click", () => {
-      if (!window.confirm("이 기기에 저장된 가족 투표 기록을 모두 초기화할까요?")) return;
-      state.votes = {};
-      saveVotes();
-      if (window.location.search) {
-        window.history.replaceState({}, "", `${window.location.pathname}#poll-q1`);
+      if (!window.confirm("구글 시트에 저장된 모든 가족의 투표 기록을 초기화할까요?")) return;
+      if (memoSaveTimer) {
+        clearTimeout(memoSaveTimer);
+        memoSaveTimer = null;
       }
-      syncAllVoteUI();
-      showToast("투표 기록이 초기화되었습니다.");
+      resetVotesOnServer();
     });
   }
 
@@ -1165,10 +1302,11 @@
   updateDDay();
   initShare();
   renderWeekStrip();
-  loadVotes();
+  loadVotesLocal();
   initVoteJumpLinks();
   renderDayTabs();
   renderDayPanel();
+  fetchVotesFromServer(false);
   handleInitialHashScroll();
   initMap();
   initPhrases();

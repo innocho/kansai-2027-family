@@ -2,6 +2,7 @@ window.TRIP_DATA = {
   departureDate: "2027-01-15",
   returnDate: "2027-01-19",
   krwRate: 9.2, // 1 JPY ≈ 9.2 KRW (참고 환산)
+  voteApiUrl: "https://script.google.com/macros/s/AKfycbyferegrWaQRZ2C2n6SmOtU2ZQ6MvEVW2zrFINoXDV3Ryz_Ig5eaHmdNN5RZVkI_BXC/exec",
 
   days: [
     {

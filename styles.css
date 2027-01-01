@@ -893,18 +893,35 @@ button {
 .vote-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: 14px;
 }
 
+.btn-save-vote {
+  flex: 1 1 140px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: none;
+  background: var(--jade);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: background 0.18s, transform 0.15s;
+}
+
+.btn-save-vote:hover {
+  background: #176c52;
+  transform: translateY(-1px);
+}
+
 .btn-primary-vote {
-  flex: 1 1 230px;
-  padding: 13px 16px;
+  flex: 1 1 200px;
+  padding: 12px 14px;
   border-radius: 12px;
   border: none;
   background: var(--navy);
   color: #ffffff;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   transition: background 0.18s, transform 0.15s;
 }
@@ -915,13 +932,13 @@ button {
 }
 
 .btn-secondary-vote {
-  flex: 1 1 150px;
-  padding: 13px 16px;
+  flex: 1 1 140px;
+  padding: 12px 14px;
   border-radius: 12px;
   border: 1.5px solid var(--amber);
   background: var(--amber-soft);
   color: #8f4e0e;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
   transition: all 0.16s;
 }
@@ -934,13 +951,64 @@ button {
 /* Tally Board */
 .board-head {
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .board-head-left {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+}
+
+.board-sync-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.sync-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--jade);
+}
+
+.sync-pill.is-saving {
+  color: #965412;
+}
+
+.sync-pill.is-offline {
+  color: var(--crimson);
+}
+
+.board-sync-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-sync-refresh {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--navy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.btn-sync-refresh:hover {
+  border-color: var(--navy);
+  background: var(--navy-soft);
 }
 
 .btn-reset-vote {
