@@ -123,6 +123,77 @@
     return `${n.toLocaleString("ko-KR")}엔`;
   }
 
+  // 1·2순위 식당 비교 카드용 사진 (해당 지점 실제 사진이 아닌 대표 음식 예시 · Wikimedia Commons CC)
+  const DINNER_PHOTOS = {
+    soba: {
+      note: "※ 봇카케노 타쿠 매장·메뉴 실물이 아닌 <strong>대표 음식 예시 사진</strong>입니다.",
+      photos: [
+        {
+          src: "images/dinner-sobameshi-teppan.jpg",
+          alt: "철판에 담긴 소바메시 예시 사진 (오사카 이즈미사노의 다른 식당)",
+          label: "소바메시",
+          place: "예시 · 오사카 이즈미사노의 다른 식당",
+          author: "Masayuki (Yuki) Kawagishi",
+          source: "https://commons.wikimedia.org/wiki/File:Sobameshi_(8697338872).jpg",
+          license: "CC BY 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/2.0/"
+        },
+        {
+          src: "images/dinner-bokkake-yakisoba.jpg",
+          alt: "봇카케 야키소바 예시 사진 (다른 식당 나가타 혼조켄)",
+          label: "봇카케 야키소바",
+          place: "예시 · 다른 식당 ‘나가타 혼조켄’",
+          author: "Tokumeigakarinoaoshima",
+          source: "https://commons.wikimedia.org/wiki/File:Nagata_Honjoken_Bokkake_Yakisoba.jpg",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ]
+    },
+    donkey: {
+      note: "※ 산노미야점이 아닌 <strong>같은 체인의 메뉴 예시 사진</strong>입니다. 현재 메뉴·구성은 다를 수 있어요.",
+      photos: [
+        {
+          src: "images/dinner-donkey-egg.jpg",
+          alt: "빗쿠리동키 에그버그 디시 예시 사진 (촬영 지점 미상)",
+          label: "에그버그 디시",
+          place: "예시 · 같은 체인(촬영 지점 미상)",
+          author: "ノボホショコロトソ",
+          source: "https://commons.wikimedia.org/wiki/File:%E3%81%B3%E3%81%A3%E3%81%8F%E3%82%8A%E3%83%89%E3%83%B3%E3%82%AD%E3%83%BC_%E3%82%A8%E3%83%83%E3%82%B0%E3%83%90%E3%83%BC%E3%82%B0%E3%83%87%E3%82%A3%E3%83%83%E3%82%B7%E3%83%A5.jpg",
+          license: "CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          src: "images/dinner-donkey-cheese.jpg",
+          alt: "빗쿠리동키 퐁뒤풍 치즈버그 디시 예시 사진 (지바현 미나미교토쿠점, 2014년)",
+          label: "퐁뒤풍 치즈버그 디시",
+          place: "예시 · 지바 미나미교토쿠점(2014년)",
+          author: "くろふね",
+          source: "https://commons.wikimedia.org/wiki/File:%E3%83%95%E3%82%A9%E3%83%B3%E3%83%87%E3%83%A5%E9%A2%A8%E3%83%81%E3%83%BC%E3%82%BA%E3%83%90%E3%83%BC%E3%82%B0%E3%83%87%E3%82%A3%E3%83%83%E3%82%B7%E3%83%A5%EF%BC%88%E3%81%B3%E3%81%A3%E3%81%8F%E3%82%8A%E3%83%89%E3%83%B3%E3%82%AD%E3%83%BC%E5%8D%97%E8%A1%8C%E5%BE%B3%E5%BA%97%EF%BC%89.jpg",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ]
+    }
+  };
+
+  function renderDinnerPhotos(key) {
+    const { note, photos } = DINNER_PHOTOS[key];
+    return `
+              <div class="food-photos">
+                ${photos.map((p) => `
+                <figure class="food-photo">
+                  <img src="${p.src}" alt="${p.alt}" loading="lazy" />
+                  <figcaption>
+                    <strong>${p.label}</strong>
+                    <span class="food-photo-place">${p.place}</span>
+                    <span class="food-photo-credit">사진: <a href="${p.source}" target="_blank" rel="noopener">${p.author} / Wikimedia Commons</a> · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · 축소</span>
+                  </figcaption>
+                </figure>`).join("")}
+              </div>
+              <p class="food-photo-note">${note}</p>`;
+  }
+
   function renderDay1Extras() {
     const b = data.day1Budget;
     const rokko = b.rokkoOptions[state.rokkoMode];
@@ -149,6 +220,7 @@
               </div>
               <div class="food-name">봇카케노 타쿠 (센터플라자 동관 B1)</div>
               <div class="food-jp">ぼっかけの拓 · 11:00~21:30 (L.O. 21:00) · 전석 금연</div>
+              ${renderDinnerPhotos("soba")}
               <p class="food-meta">추천 조합: 계란 소바메시 2개 + 파 모던야키 + 호르몬 야키소바 + 돈페이야키. <strong>현금 결제</strong> · 20석 소규모라 19:40 사전예약 추천.</p>
               <a class="inline-map-link" href="https://www.google.com/maps/search/?api=1&query=ぼっかけの拓+神戸三宮" target="_blank" rel="noopener">구글 지도 열기 →</a>
             </div>
@@ -159,6 +231,7 @@
               </div>
               <div class="food-name">빗쿠리동키 산노미야점</div>
               <div class="food-jp">びっくりドンキー 三宮店 · ~23:00 (L.O. 22:30) · 100석</div>
+              ${renderDinnerPhotos("donkey")}
               <p class="food-meta">일본식 함박스테이크 전문 패밀리레스토랑. 카드·ICOCA 결제 가능, 늦은 시간에도 여유롭고 4인 각자 메뉴 선택 편리.</p>
               <a class="inline-map-link" href="https://www.google.com/maps/search/?api=1&query=びっくりドンキー+三宮店" target="_blank" rel="noopener">구글 지도 열기 →</a>
             </div>
