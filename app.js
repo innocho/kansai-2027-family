@@ -238,6 +238,9 @@
                   )
                   .join("")}</div>`
               : "";
+          const thumbHtml = item.thumb
+            ? `<div class="tl-thumb-wrap"><img class="tl-thumb" src="${item.thumb}" alt="${item.thumbAlt || item.title}" loading="lazy" /></div>`
+            : "";
           return `
             <article class="tl-item ${item.highlight ? "highlight" : ""}">
               <span class="tl-dot" aria-hidden="true"></span>
@@ -248,8 +251,13 @@
                 </div>
                 ${item.cost ? `<span class="tl-cost">${item.cost}</span>` : ""}
               </div>
-              <h3 class="tl-title">${item.title}</h3>
-              <p class="tl-body">${item.body}</p>
+              <div class="tl-main ${item.thumb ? "has-thumb" : ""}">
+                <div class="tl-text">
+                  <h3 class="tl-title">${item.title}</h3>
+                  <p class="tl-body">${item.body}</p>
+                </div>
+                ${thumbHtml}
+              </div>
               ${tipHtml}
               ${linksHtml}
             </article>
@@ -424,8 +432,12 @@
       });
 
       const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pin.q)}`;
+      const popupThumb = pin.thumb
+        ? `<img class="popup-thumb" src="${pin.thumb}" alt="${pin.title}" loading="lazy" />`
+        : "";
       const popupHtml = `
         <div class="popup-box">
+          ${popupThumb}
           <div class="popup-tag">POINT ${pin.num}</div>
           <div class="popup-title">${pin.title}</div>
           <div class="popup-note">${pin.note}</div>
@@ -750,6 +762,17 @@
     questionsEl.innerHTML = data.pollQuestions
       .map((q) => {
         const selectedId = currentEntry[q.id];
+        const briefingHtml =
+          Array.isArray(q.briefing) && q.briefing.length
+            ? `
+              <div class="poll-briefing">
+                <div class="poll-briefing-title">📌 투표 전 사전 설명</div>
+                <ul class="poll-briefing-list">
+                  ${q.briefing.map((line) => `<li>${line}</li>`).join("")}
+                </ul>
+              </div>
+            `
+            : "";
         return `
           <div class="poll-q">
             <div class="poll-q-head">
@@ -757,6 +780,7 @@
               <h3 class="poll-q-title">${q.title}</h3>
             </div>
             <p class="poll-q-sub">${q.sub}</p>
+            ${briefingHtml}
             <div class="poll-options">
               ${q.options
                 .map((opt) => {

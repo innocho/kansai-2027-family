@@ -19,7 +19,7 @@
   <!-- Leaflet Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Hero Section -->
@@ -216,7 +216,7 @@
           <span class="section-kicker">FAMILY POLL · 의견 모으기</span>
           <h2 class="section-title">우리 가족 1일차 핵심 쟁점 투표</h2>
           <p class="section-desc">
-            본인을 선택하고 1일차 핵심 쟁점에 투표해 주세요. 아래 버튼으로 가족 카톡방에 공유하면
+            본인을 선택하고 아래 사전 설명을 읽은 뒤 1일차 핵심 2가지에 투표해 주세요. 아래 버튼으로 가족 카톡방에 공유하면
             <strong>다음 가족이 그 링크를 열었을 때 투표가 자동으로 합쳐집니다.</strong>
           </p>
         </div>
@@ -224,6 +224,11 @@
         <div class="vote-layout">
           <!-- Left: Ballot Form -->
           <div class="card vote-form-card">
+            <div class="vote-confirmed-banner" role="note">
+              <span class="vote-confirmed-badge">✅ 사전 확정</span>
+              <span>짐 보관 = <strong>ecbo cloak 사전예약</strong>(빅에코 산노미야역 앞점) · 저녁 = <strong>봇카케노 타쿠</strong> 우선(대기 10분 초과 시 빗쿠리동키)</span>
+            </div>
+
             <div class="voter-bar">
               <span class="voter-bar-label">누구의 의견인가요?</span>
               <div class="voter-pills" id="voterPills" role="radiogroup" aria-label="가족 구성원 선택"></div>
@@ -233,7 +238,7 @@
 
             <div class="memo-field">
               <label for="voteMemo" class="memo-label">💬 가족에게 남길 한마디 (선택)</label>
-              <textarea id="voteMemo" rows="2" maxlength="160" placeholder="예: 1월이라 추우니까 저녁 후엔 택시 타자! / 저녁은 비프카츠 먹고 싶어"></textarea>
+              <textarea id="voteMemo" rows="2" maxlength="160" placeholder="예: 1월이라 추우니까 저녁 후엔 택시 타자! / 롯코산 야경 꼭 가보고 싶어"></textarea>
             </div>
 
             <div class="vote-actions">
@@ -382,7 +387,7 @@
     <div class="container footer-inner">
       <div>
         <div class="footer-brand">2027 WINTER KANSAI · FAMILY GUIDE</div>
-        <p class="footer-note">2027년 1월 15일(금) ~ 19일(화) · 4박 5일 가족여행 전용 가이드 · 확정 일정(1일차·5일차) 기준</p>
+        <p class="footer-note">2027년 1월 15일(금) ~ 19일(화) · 4박 5일 가족여행 전용 가이드 · 확정 일정(1일차·5일차) 기준 · Photos: Wikimedia Commons (CC)</p>
         <div class="powered-badge" aria-label="Powered by Antigravity and Gemini">
           <span class="powered-spark" aria-hidden="true">✦</span>
           <span>Powered by <strong>Antigravity</strong> · <strong>Gemini</strong></span>
@@ -411,7 +416,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="data.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

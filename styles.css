@@ -625,6 +625,32 @@ button {
   padding: 22px;
 }
 
+.vote-confirmed-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 13px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--jade-soft);
+  border: 1px solid #b7dfd2;
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: #16493a;
+}
+
+.vote-confirmed-badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--jade);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-top: 1px;
+}
+
 .voter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -728,6 +754,42 @@ button {
 .poll-q-sub {
   margin: 0 0 10px;
   font-size: 0.81rem;
+  color: var(--ink-3);
+}
+
+.poll-briefing {
+  margin: 0 0 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: #fdf8ee;
+  border: 1px solid #eadcc2;
+  border-left: 3px solid var(--amber);
+}
+
+.poll-briefing-title {
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: #8f4e0e;
+  margin-bottom: 6px;
+}
+
+.poll-briefing-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.poll-briefing-list strong {
+  color: var(--navy);
+}
+
+.poll-briefing-list em {
+  font-style: normal;
   color: var(--ink-3);
 }
 
@@ -2066,6 +2128,46 @@ button {
   transform: translateX(-50%) translateY(0);
 }
 
+.tl-main.has-thumb {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tl-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tl-thumb-wrap {
+  flex: 0 0 144px;
+  width: 144px;
+  height: 98px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  box-shadow: var(--shadow-sm);
+}
+
+.tl-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.popup-thumb {
+  width: 100%;
+  height: 104px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  display: block;
+  background: var(--bg-alt);
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 900px) {
   .overview-grid,
@@ -2134,6 +2236,17 @@ button {
 
   .voter-pill {
     justify-content: center;
+  }
+
+  .tl-main.has-thumb {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tl-thumb-wrap {
+    flex: none;
+    width: 100%;
+    height: 156px;
   }
 
   .week-strip {
