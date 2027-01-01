@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2027 겨울 간사이 가족여행 · 고베 &amp; 오사카 4박 5일</title>
+  <meta name="description" content="2027년 1월 15일~19일 우리 가족 4인의 고베·오사카 4박 5일 겨울 여행 가이드. 항공·숙소·일자별 타임라인·인터랙티브 지도·일본어 회화 카드." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 겨울 간사이 가족여행 · 4박 5일 가이드" />
+  <meta property="og:description" content="1/15(금)~1/19(화) 고베 야경·고베규 런치·오사카 우메다 4박 5일 가족여행 일정표와 현장 지도·회화 카드" />
+  <meta name="theme-color" content="#13243B" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Hero Section -->
+  <header class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-stars"></div>
+      <svg class="hero-skyline" viewBox="0 0 1440 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mtGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1E3A5F" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#0E1B2E" stop-opacity="0.98" />
+          </linearGradient>
+          <linearGradient id="glowGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#E59A4B" stop-opacity="0" />
+            <stop offset="50%" stop-color="#F5B969" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#E59A4B" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <!-- Rokko Mountain ridge -->
+        <path d="M0,175 Q180,82 380,118 T790,94 T1180,122 T1440,86 L1440,220 L0,220 Z" fill="url(#mtGrad)" />
+        <!-- Harbor shimmer horizon -->
+        <rect x="0" y="168" width="1440" height="4" fill="url(#glowGrad)" />
+        <!-- Minimal Kobe Port Tower + Maritime Museum + Oriental Hotel silhouette -->
+        <g fill="#0A1424" opacity="0.92">
+          <path d="M0,185 L1440,185 L1440,220 L0,220 Z" />
+          <!-- Port Tower waisted silhouette -->
+          <path d="M1080,185 L1087,132 L1084,122 L1096,122 L1093,132 L1100,185 Z" />
+          <rect x="1089" y="109" width="2" height="14" />
+          <!-- Maritime Museum spaceframe waves -->
+          <path d="M1118,185 Q1135,148 1152,185 Q1169,154 1186,185 Z" />
+          <!-- Oriental Hotel cruise-ship curve -->
+          <path d="M1212,185 L1220,160 L1275,160 Q1295,160 1304,185 Z" />
+          <!-- City skyline blocks -->
+          <rect x="180" y="156" width="28" height="30" />
+          <rect x="214" y="144" width="22" height="42" />
+          <rect x="242" y="162" width="34" height="24" />
+          <rect x="310" y="152" width="26" height="34" />
+          <rect x="890" y="155" width="30" height="31" />
+          <rect x="926" y="146" width="24" height="40" />
+          <rect x="956" y="161" width="36" height="25" />
+        </g>
+        <!-- Warm city lights -->
+        <g fill="#F8C87A" opacity="0.78">
+          <circle cx="192" cy="166" r="1.4" />
+          <circle cx="222" cy="156" r="1.5" />
+          <circle cx="228" cy="164" r="1.2" />
+          <circle cx="322" cy="163" r="1.4" />
+          <circle cx="904" cy="166" r="1.3" />
+          <circle cx="936" cy="157" r="1.6" />
+          <circle cx="1090" cy="127" r="2.2" fill="#E86A58" />
+          <circle cx="1245" cy="170" r="1.5" />
+          <circle cx="1260" cy="170" r="1.5" />
+          <circle cx="1275" cy="170" r="1.5" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="hero-top-bar">
+        <span class="badge badge-dday" id="ddayBadge">D-14</span>
+        <button type="button" class="btn-share" id="shareBtn" aria-label="링크 복사">
+          <span class="btn-share-icon" aria-hidden="true">↗</span>
+          <span>가족에게 링크 복사</span>
+        </button>
+      </div>
+
+      <p class="hero-eyebrow">2027 WINTER FAMILY TRIP · KOBE &amp; OSAKA</p>
+      <h1 class="hero-title">우리 가족 겨울 간사이<br /><span>4박 5일 여행 가이드</span></h1>
+      <p class="hero-subtitle">
+        고베의 산과 바다 야경으로 시작해 우메다를 거점으로 즐기고,<br class="hide-sm" />
+        마지막 날 고베규 철판 런치로 마무리하는 4인 가족 맞춤 일정표
+      </p>
+
+      <div class="hero-meta-pills">
+        <div class="meta-pill"><strong>일정</strong> 2027.01.15(금) – 01.19(화)</div>
+        <div class="meta-pill"><strong>인원</strong> 아빠 · 엄마 · 아들 · 딸 (4인)</div>
+        <div class="meta-pill"><strong>항공</strong> 진에어 인천 ↔ 고베</div>
+        <div class="meta-pill"><strong>거점</strong> 오사카 우메다 4박</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Navigation -->
+  <nav class="sticky-nav" aria-label="주요 섹션 이동">
+    <div class="container sticky-nav-inner">
+      <a href="#overview" class="nav-link active">여행 개요</a>
+      <a href="#itinerary" class="nav-link">일자별 일정</a>
+      <a href="#map-section" class="nav-link">인터랙티브 지도</a>
+      <a href="#phrases" class="nav-link">일본어 카드</a>
+      <a href="#prep" class="nav-link">결제·체크리스트</a>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <!-- Section 1: Overview Bento -->
+    <section class="section" id="overview">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">OVERVIEW</span>
+          <h2 class="section-title">한눈에 보는 항공 · 숙소 · 여행 원칙</h2>
+        </div>
+
+        <div class="overview-grid">
+          <!-- Flights Card -->
+          <article class="card overview-card">
+            <div class="card-head">
+              <span class="card-icon">✈️</span>
+              <div>
+                <h3 class="card-title">진에어 왕복 항공편</h3>
+                <p class="card-sub">인천(ICN) ↔ 고베공항 제2터미널(UKB T2)</p>
+              </div>
+            </div>
+            <div class="flight-list">
+              <div class="flight-row">
+                <div class="flight-tag tag-out">출국 · 1/15(금)</div>
+                <div class="flight-main">
+                  <div class="flight-code">LJ0281</div>
+                  <div class="flight-route">인천 <strong>12:45</strong> → 고베 T2 <strong>14:30</strong></div>
+                </div>
+              </div>
+              <div class="flight-row">
+                <div class="flight-tag tag-in">귀국 · 1/19(화)</div>
+                <div class="flight-main">
+                  <div class="flight-code">LJ0282</div>
+                  <div class="flight-route">고베 T2 <strong>15:30</strong> → 인천 <strong>17:40</strong></div>
+                </div>
+              </div>
+            </div>
+            <p class="card-footnote">※ 동계 운항표 기준 예상 시각이며, 최종 탑승은 예약 항공권 표기 시각을 우선합니다. 제2터미널↔포트라이너역은 도보 약 10분 소요.</p>
+          </article>
+
+          <!-- Hotels Card -->
+          <article class="card overview-card">
+            <div class="card-head">
+              <span class="card-icon">🏨</span>
+              <div>
+                <h3 class="card-title">오사카 우메다 숙소 (2박 + 2박)</h3>
+                <p class="card-sub">1/17(일) 아침 숙소 이동 · 도보 8~12분 거리</p>
+              </div>
+            </div>
+            <div class="hotel-list">
+              <div class="hotel-item">
+                <div class="hotel-badge">1/15(금) – 1/17(일) · 2박</div>
+                <div class="hotel-name">호텔 지오매틱 오사카 우메다</div>
+                <div class="hotel-jp">HOTEL GEOMETIQ Osaka Umeda · 曽根崎2-15-23</div>
+                <p class="hotel-tip">⚠️ 1/15 23시경 체크인 사전 연락 필수 · 밤늦게는 화이티 우메다 7-75(계단/셔터 마감 주의) 대신 <strong>지상 이동 또는 기본요금 택시</strong> 권장</p>
+                <a class="inline-map-link" href="https://www.google.com/maps/search/?api=1&query=HOTEL+GEOMETIQ+Osaka+Umeda" target="_blank" rel="noopener">구글 지도 보기 →</a>
+              </div>
+              <div class="hotel-item">
+                <div class="hotel-badge badge-gold">1/17(일) – 1/19(화) · 2박</div>
+                <div class="hotel-name">호텔 한큐 레스파이어 오사카</div>
+                <div class="hotel-jp">Hotel Hankyu RESPIRE OSAKA · 요도바시 우메다 타워</div>
+                <p class="hotel-tip">💡 1/17 오전 체크아웃 후 캐리어 2개만 프런트에 선맡김 · 귀국일 <strong>한큐 오사카우메다역 바로 인접</strong>해 산노미야 이동에 최적</p>
+                <a class="inline-map-link" href="https://www.google.com/maps/search/?api=1&query=Hotel+Hankyu+RESPIRE+OSAKA" target="_blank" rel="noopener">구글 지도 보기 →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Family & Rules Card -->
+          <article class="card overview-card overview-wide">
+            <div class="rules-grid">
+              <div class="rule-block">
+                <span class="rule-label">가족 구성</span>
+                <div class="rule-val">아빠(55) · 엄마(50) · 아들(20) · 딸(15)</div>
+                <p class="rule-desc">4인 기준 택시 1대(앞1·뒤3) 탑승 가능, 대중교통 대비 이동 효율 높음</p>
+              </div>
+              <div class="rule-block">
+                <span class="rule-label">수하물 계획</span>
+                <div class="rule-val">28인치 1개 + 24인치 1개</div>
+                <p class="rule-desc">방한용품(핫팩·장갑·목도리)은 1일차 바로 꺼낼 수 있게 기내 배낭에 별도 휴대</p>
+              </div>
+              <div class="rule-block">
+                <span class="rule-label">확정 제외 / 방향</span>
+                <div class="rule-val">USJ · 교토 청수사 일대 제외</div>
+                <p class="rule-desc">교토 다른 권역(아라시야마·후시미이나리 등)은 가능 · 겨울 추위 고려 실내/동선 균형</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 5-Day Summary Strip -->
+        <div class="week-strip" id="weekStrip" role="list" aria-label="5일 일정 요약"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: Day-by-Day Itinerary -->
+    <section class="section section-alt" id="itinerary">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">DAY-BY-DAY PLAN</span>
+          <h2 class="section-title">일자별 상세 일정표</h2>
+          <p class="section-desc">날짜를 선택해 시간표, 교통·비용, 현장 플랜 B와 지도 링크를 확인하세요. 2~4일차는 확정 시 바로 업데이트됩니다.</p>
+        </div>
+
+        <div class="day-tabs" id="dayTabs" role="tablist" aria-label="여행 일차 선택"></div>
+        <div class="day-panel" id="dayPanel" role="tabpanel"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Map -->
+    <section class="section" id="map-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">INTERACTIVE MAP</span>
+          <h2 class="section-title">고베 · 우메다 핵심 동선 지도</h2>
+          <p class="section-desc">마커를 누르면 장소 설명과 구글 지도 길찾기 버튼이 열립니다. 상단 버튼으로 구간을 확대해 보세요.</p>
+        </div>
+
+        <div class="map-controls" id="mapControls"></div>
+
+        <div class="map-shell card">
+          <div id="tripMap" class="trip-map" aria-label="고베와 오사카 우메다 여행 동선 지도"></div>
+          <div class="map-legend">
+            <span class="legend-item"><i class="dot dot-kobe"></i>1일차 고베·롯코산</span>
+            <span class="legend-item"><i class="dot dot-food"></i>저녁·고베규 식당</span>
+            <span class="legend-item"><i class="dot dot-hotel"></i>우메다 숙소</span>
+            <span class="legend-item"><i class="line-sample"></i>주요 이동 동선</span>
+          </div>
+        </div>
+
+        <div class="quick-routes" id="quickRoutes"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Japanese Phrase Cards -->
+    <section class="section section-alt" id="phrases">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">POCKET JAPANESE</span>
+          <h2 class="section-title">현지에서 바로 보여주는 일본어 카드</h2>
+          <p class="section-desc">카드를 누르면 택시 기사님이나 매장 직원에게 그대로 보여줄 수 있는 큰 화면으로 확대됩니다.</p>
+        </div>
+
+        <div class="phrase-grid" id="phraseGrid"></div>
+      </div>
+    </section>
+
+    <!-- Section 5: Payment Matrix & Checklist -->
+    <section class="section" id="prep">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">PRACTICAL GUIDE</span>
+          <h2 class="section-title">결제 수단 &amp; 출발 전 체크리스트</h2>
+        </div>
+
+        <div class="prep-grid">
+          <!-- Payment Matrix -->
+          <div class="card prep-card">
+            <div class="card-head">
+              <span class="card-icon">💳</span>
+              <div>
+                <h3 class="card-title">교통 · 식당 결제 수단 한눈에 보기</h3>
+                <p class="card-sub">ICOCA + 컨택리스 카드 + 비상 현금 조합</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="clean-table" id="paymentTable">
+                <thead>
+                  <tr>
+                    <th>구간 / 장소</th>
+                    <th>ICOCA</th>
+                    <th>카드·터치</th>
+                    <th>현금</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="card-footnote">※ 롯코산 산상버스는 ICOCA 불가. 1인 1장 컨택리스 카드가 없으면 현금(1인 편도 290엔) 준비 또는 주유승차권 이용.</p>
+          </div>
+
+          <!-- Interactive Checklist -->
+          <div class="card prep-card">
+            <div class="card-head checklist-head">
+              <div class="checklist-head-left">
+                <span class="card-icon">✅</span>
+                <div>
+                  <h3 class="card-title">출발 전 체크리스트</h3>
+                  <p class="card-sub">체크 상태는 이 기기에 자동 저장됩니다</p>
+                </div>
+              </div>
+              <span class="checklist-counter" id="checklistCounter">0 / 0</span>
+            </div>
+            <div class="progress-bar" aria-hidden="true">
+              <div class="progress-fill" id="checklistProgress"></div>
+            </div>
+            <ul class="checklist" id="checklistEl"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">2027 WINTER KANSAI · FAMILY GUIDE</div>
+        <p class="footer-note">2027년 1월 15일(금) ~ 19일(화) · 4박 5일 가족여행 전용 가이드 · 2~4일차 확정 후 지속 업데이트 예정</p>
+      </div>
+      <a href="#top" class="back-top">맨 위로 ↑</a>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Phrase Modal -->
+  <div class="modal-backdrop" id="phraseModal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalJpText">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="modal-tag" id="modalTag">상황</span>
+        <button type="button" class="modal-close" id="modalClose" aria-label="닫기">✕</button>
+      </div>
+      <p class="modal-hint">아래 일본어 화면을 그대로 보여주세요</p>
+      <div class="modal-jp" id="modalJpText"></div>
+      <div class="modal-pron" id="modalPron"></div>
+      <div class="modal-ko" id="modalKo"></div>
+      <div class="modal-extra" id="modalExtra"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
