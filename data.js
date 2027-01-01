@@ -165,8 +165,6 @@ window.TRIP_DATA = {
           highlight: true,
           title: "1순위 봇카케노 타쿠 (대기 10분 초과 시 빗쿠리동키)",
           pollAfter: "q3",
-          thumb: "images/sobameshi.jpg",
-          thumbAlt: "고베 명물 봇카케 소바메시",
           body: "고베 나가타 명물 봇카케 소바메시(센터플라자 동관 B1, 현금)를 우선 방문하고, 4인석 대기가 10분을 넘으면 100석 규모의 빗쿠리동키 산노미야점으로 바로 전환합니다.",
           tip: "봇카케노 타쿠는 전체 20석(4인 테이블 소수)이라 금요일 19:30 워크인은 대기가 있을 수 있습니다. 19:40~45 사전 예약을 해두면 가장 안정적입니다.",
           links: [
@@ -286,8 +284,6 @@ window.TRIP_DATA = {
           cost: "4인 14,000엔",
           highlight: true,
           title: "스테이크랜드 고베관 — 고베규 철판 스테이크 런치",
-          thumb: "images/kobe-beef.jpg",
-          thumbAlt: "고베규 스테이크 마블링",
           body: "평일 런치는 사전예약이 불가하므로 10:40~45경 도착해 11:00 오픈 첫 타임에 입장합니다. 셰프가 눈앞 철판에서 구워주는 고베규 스테이크 런치(150g, 1인 3,500엔)로 여행을 멋지게 마무리합니다.",
           tip: "주문 주의! 1,380엔/1,880엔 일반 스테이크 런치와 구분되므로 반드시 '神戸牛(고베규)' 표기 메뉴를 주문하세요. 혹시 대기가 너무 길면 바로 인근 '스테이크랜드 고베점'이나 산플라자 B1 '고베 킷포'를 대안으로 활용하세요.",
           links: [
@@ -400,12 +396,12 @@ window.TRIP_DATA = {
     { id: 4, group: "rokko", num: "4", cat: "kobe", title: "롯코 케이블 산조역", note: "17:10 도착 → 17:15 산상버스 1번 환승", lat: 34.7536, lng: 135.2355, q: "六甲ケーブル山上駅" },
     { id: 5, group: "rokko", num: "5", cat: "kobe", title: "롯코 가든테라스", note: "핵심 야경 #1 (17:25~18:05) · 무료 전망데크 중심 관람", lat: 34.7647, lng: 135.2449, q: "六甲ガーデンテラス", thumb: "images/rokko-night.jpg" },
     { id: 6, group: "rokko", num: "6", cat: "kobe", title: "한큐 롯코역", note: "하산 시내버스 16번 환승 → 한큐전철로 고베산노미야역 복귀", lat: 34.7198, lng: 135.2344, q: "阪急六甲駅" },
-    { id: 7, group: "harbor", num: "7", cat: "food", title: "봇카케노 타쿠 (1순위 저녁)", note: "센터플라자 동관 B1 · 고베 소바메시 · 현금 결제 · 사전예약 추천", lat: 34.6914, lng: 135.1917, q: "ぼっかけの拓+神戸三宮", thumb: "images/sobameshi.jpg" },
+    { id: 7, group: "harbor", num: "7", cat: "food", title: "봇카케노 타쿠 (1순위 저녁)", note: "센터플라자 동관 B1 · 고베 소바메시 · 현금 결제 · 사전예약 추천", lat: 34.6914, lng: 135.1917, q: "ぼっかけの拓+神戸三宮" },
     { id: 8, group: "harbor", num: "8", cat: "food", title: "빗쿠리동키 산노미야점 (2순위 저녁)", note: "대기 10분 초과 시 전환 · 100석 규모 · 카드/ICOCA 가능", lat: 34.6946, lng: 135.1914, q: "びっくりドンキー+三宮店" },
     { id: 9, group: "harbor", num: "9", cat: "kobe", title: "다이마루 고베점 · 구거류지 38번관", note: "저녁 도보 산책 경유지 · 유럽풍 야간 조명 거리", lat: 34.6890, lng: 135.1900, q: "旧居留地38番館", thumb: "images/kyukyoryuchi.jpg" },
     { id: 10, group: "harbor", num: "10", cat: "kobe", title: "메리켄파크 & BE KOBE", note: "핵심 야경 #2 · 21:15 KOBE Night Mirage 관람 및 가족사진", lat: 34.6815, lng: 135.1886, q: "BE+KOBE+メリケンパーク", thumb: "images/meriken-park.jpg" },
     { id: 11, group: "harbor", num: "11", cat: "kobe", title: "메리켄파크 오리엔탈 호텔", note: "3층 정문 차량 승하차장에서 JR 산노미야역 복귀 택시 탑승", lat: 34.6793, lng: 135.1880, q: "神戸メリケンパークオリエンタルホテル", thumb: "images/oriental-hotel.jpg" },
-    { id: 12, group: "harbor", num: "S", cat: "food", title: "스테이크랜드 고베관 (5일차 런치)", note: "1/19 10:40 도착 · 11:00 오픈 1회전 · 고베규 런치 4인 14,000엔", lat: 34.6939, lng: 135.1924, q: "ステーキランド神戸館", thumb: "images/kobe-beef.jpg" },
+    { id: 12, group: "harbor", num: "S", cat: "food", title: "스테이크랜드 고베관 (5일차 런치)", note: "1/19 10:40 도착 · 11:00 오픈 1회전 · 고베규 런치 4인 14,000엔", lat: 34.6939, lng: 135.1924, q: "ステーキランド神戸館" },
     { id: 13, group: "umeda", num: "H1", cat: "hotel", title: "호텔 지오매틱 오사카 우메다 (15~17일)", note: "1/15 23시 체크인 · 밤늦게는 지상 이동 또는 기본요금 택시 권장", lat: 34.7008, lng: 135.5015, q: "HOTEL+GEOMETIQ+Osaka+Umeda", thumb: "images/osaka-umeda.jpg" },
     { id: 14, group: "umeda", num: "H2", cat: "hotel", title: "호텔 한큐 레스파이어 오사카 (17~19일)", note: "1/17 오전 짐 선맡김 · 한큐 오사카우메다역 바로 인접", lat: 34.7044, lng: 135.4964, q: "Hotel+Hankyu+RESPIRE+OSAKA", thumb: "images/osaka-umeda.jpg" }
   ],
@@ -478,18 +474,6 @@ window.TRIP_DATA = {
     { name: "봇카케노 타쿠 (1순위 저녁)", icoca: "no", card: "no", cash: "ok" },
     { name: "빗쿠리동키 산노미야점 (2순위)", icoca: "ok", card: "ok", cash: "ok" },
     { name: "스테이크랜드 고베관 (5일차)", icoca: "no", card: "ok", cash: "ok" }
-  ],
-
-  checklist: [
-    { id: "c1", tag: "항공·주차", text: "1/14 12:45 진에어 모바일 체크인 + 인천공항 스마트패스 4인 등록 + 예약주차장 입·출차 시각 확인(1/19 18:15 도착 반영)" },
-    { id: "c2", tag: "숙소", text: "호텔 지오매틱 오사카 우메다에 '1월 15일 23시경 늦은 체크인' 사전 연락" },
-    { id: "c3", tag: "식당", text: "봇카케노 타쿠 1/15(금) 19:40~19:45 4인 예약 시도 (실패 시 당일 10분 컷 적용)" },
-    { id: "c4", tag: "짐보관", text: "ecbo cloak 앱/웹에서 '빅에코 산노미야역 앞점' 캐리어 2개 사전예약 (1/15 15:30~23:00, 약 1,600엔 · 전날까지 무료 취소)" },
-    { id: "c5", tag: "방한", text: "핫팩·장갑·목도리·귀마개는 캐리어가 아닌 기내 배낭에 분리 수납 (롯코산 영하권 대비)" },
-    { id: "c6", tag: "결제·ATM·ICOCA", text: "보유 현금 1만엔권 2장 지참 + 아이폰 ICOCA(1명) 출발 전 약 3,000엔 미리 충전 → 고베공항역 빨간색 발권기에서 만엔권 1장으로 실물 2장 충전·1장 신규 구매 → 산노미야 세븐뱅크 ATM 추가 현금 인출(반드시 엔화 JPY 정산 선택)" },
-    { id: "c7", tag: "앱", text: "택시 호출 예비용 GO 또는 Uber 앱 설치 및 결제 카드 등록 + Visit Japan Web 등록" },
-    { id: "c8", tag: "면세", text: "2026.11 시행 신 면세 환급(리펀드) 대비 — 면세 쇼핑 시 영수증·물품 정리 후 귀국일 T2 수하물 위탁 전 세관 키오스크 통과" },
-    { id: "c9", tag: "통신·eSIM", text: "일본 eSIM 4인분 구매(기종별 eSIM 지원 여부 확인) & 출국 전 한국 Wi-Fi에서 QR 프로필 미리 설치해 두기 (일본 도착 전까지 eSIM 회선은 OFF 유지)" }
   ],
 
   familyMembers: [

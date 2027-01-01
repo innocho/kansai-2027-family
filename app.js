@@ -123,75 +123,17 @@
     return `${n.toLocaleString("ko-KR")}엔`;
   }
 
-  // 1·2순위 식당 비교 카드용 사진 (해당 지점 실제 사진이 아닌 대표 음식 예시 · Wikimedia Commons CC)
-  const DINNER_PHOTOS = {
-    soba: {
-      note: "※ 봇카케노 타쿠 매장·메뉴 실물이 아닌 <strong>대표 음식 예시 사진</strong>입니다.",
-      photos: [
-        {
-          src: "images/dinner-sobameshi-teppan.jpg",
-          alt: "철판에 담긴 소바메시 예시 사진 (오사카 이즈미사노의 다른 식당)",
-          label: "소바메시",
-          place: "예시 · 오사카 이즈미사노의 다른 식당",
-          author: "Masayuki (Yuki) Kawagishi",
-          source: "https://commons.wikimedia.org/wiki/File:Sobameshi_(8697338872).jpg",
-          license: "CC BY 2.0",
-          licenseUrl: "https://creativecommons.org/licenses/by/2.0/"
-        },
-        {
-          src: "images/dinner-bokkake-yakisoba.jpg",
-          alt: "봇카케 야키소바 예시 사진 (다른 식당 나가타 혼조켄)",
-          label: "봇카케 야키소바",
-          place: "예시 · 다른 식당 ‘나가타 혼조켄’",
-          author: "Tokumeigakarinoaoshima",
-          source: "https://commons.wikimedia.org/wiki/File:Nagata_Honjoken_Bokkake_Yakisoba.jpg",
-          license: "CC BY-SA 4.0",
-          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
-        }
-      ]
-    },
-    donkey: {
-      note: "※ 산노미야점이 아닌 <strong>같은 체인의 메뉴 예시 사진</strong>입니다. 현재 메뉴·구성은 다를 수 있어요.",
-      photos: [
-        {
-          src: "images/dinner-donkey-egg.jpg",
-          alt: "빗쿠리동키 에그버그 디시 예시 사진 (촬영 지점 미상)",
-          label: "에그버그 디시",
-          place: "예시 · 같은 체인(촬영 지점 미상)",
-          author: "ノボホショコロトソ",
-          source: "https://commons.wikimedia.org/wiki/File:%E3%81%B3%E3%81%A3%E3%81%8F%E3%82%8A%E3%83%89%E3%83%B3%E3%82%AD%E3%83%BC_%E3%82%A8%E3%83%83%E3%82%B0%E3%83%90%E3%83%BC%E3%82%B0%E3%83%87%E3%82%A3%E3%83%83%E3%82%B7%E3%83%A5.jpg",
-          license: "CC BY 4.0",
-          licenseUrl: "https://creativecommons.org/licenses/by/4.0/"
-        },
-        {
-          src: "images/dinner-donkey-cheese.jpg",
-          alt: "빗쿠리동키 퐁뒤풍 치즈버그 디시 예시 사진 (지바현 미나미교토쿠점, 2014년)",
-          label: "퐁뒤풍 치즈버그 디시",
-          place: "예시 · 지바 미나미교토쿠점(2014년)",
-          author: "くろふね",
-          source: "https://commons.wikimedia.org/wiki/File:%E3%83%95%E3%82%A9%E3%83%B3%E3%83%87%E3%83%A5%E9%A2%A8%E3%83%81%E3%83%BC%E3%82%BA%E3%83%90%E3%83%BC%E3%82%B0%E3%83%87%E3%82%A3%E3%83%83%E3%82%B7%E3%83%A5%EF%BC%88%E3%81%B3%E3%81%A3%E3%81%8F%E3%82%8A%E3%83%89%E3%83%B3%E3%82%AD%E3%83%BC%E5%8D%97%E8%A1%8C%E5%BE%B3%E5%BA%97%EF%BC%89.jpg",
-          license: "CC BY-SA 4.0",
-          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
-        }
-      ]
-    }
-  };
-
-  function renderDinnerPhotos(key) {
-    const { note, photos } = DINNER_PHOTOS[key];
+  // 1·2순위 식당: 해당 지점의 타베로그 사진첩(원문)으로만 연결 (사진 복제·핫링크 없음)
+  function renderFoodLinks(tabelogId, mapQuery) {
+    const album = `https://tabelog.com/hyogo/A2801/A280101/${tabelogId}/dtlphotolst`;
     return `
-              <div class="food-photos">
-                ${photos.map((p) => `
-                <figure class="food-photo">
-                  <img src="${p.src}" alt="${p.alt}" loading="lazy" />
-                  <figcaption>
-                    <strong>${p.label}</strong>
-                    <span class="food-photo-place">${p.place}</span>
-                    <span class="food-photo-credit">사진: <a href="${p.source}" target="_blank" rel="noopener">${p.author} / Wikimedia Commons</a> · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · 축소</span>
-                  </figcaption>
-                </figure>`).join("")}
+              <div class="food-links">
+                <a class="pill-link" href="${album}/1/smp2/" target="_blank" rel="noopener">🍽️ 음식 사진</a>
+                <a class="pill-link" href="${album}/3/smp2/" target="_blank" rel="noopener">📷 매장 내부 사진</a>
+                <a class="pill-link" href="${album}/4/smp2/" target="_blank" rel="noopener">🚪 입구·외관 사진</a>
+                <a class="pill-link" href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" rel="noopener">🗺️ 구글 지도</a>
               </div>
-              <p class="food-photo-note">${note}</p>`;
+              <p class="food-links-src">사진 출처: 타베로그(食べログ)의 이 지점 사진첩 · 새 탭에서 열려요</p>`;
   }
 
   function renderDay1Extras() {
@@ -220,9 +162,8 @@
               </div>
               <div class="food-name">봇카케노 타쿠 (센터플라자 동관 B1)</div>
               <div class="food-jp">ぼっかけの拓 · 11:00~21:30 (L.O. 21:00) · 전석 금연</div>
-              ${renderDinnerPhotos("soba")}
               <p class="food-meta">추천 조합: 계란 소바메시 2개 + 파 모던야키 + 호르몬 야키소바 + 돈페이야키. <strong>현금 결제</strong> · 20석 소규모라 19:40 사전예약 추천.</p>
-              <a class="inline-map-link" href="https://www.google.com/maps/search/?api=1&query=ぼっかけの拓+神戸三宮" target="_blank" rel="noopener">구글 지도 열기 →</a>
+              ${renderFoodLinks("28050210", "ぼっかけの拓+神戸三宮")}
             </div>
             <div class="food-option">
               <div class="food-option-head">
@@ -231,9 +172,8 @@
               </div>
               <div class="food-name">빗쿠리동키 산노미야점</div>
               <div class="food-jp">びっくりドンキー 三宮店 · ~23:00 (L.O. 22:30) · 100석</div>
-              ${renderDinnerPhotos("donkey")}
               <p class="food-meta">일본식 함박스테이크 전문 패밀리레스토랑. 카드·ICOCA 결제 가능, 늦은 시간에도 여유롭고 4인 각자 메뉴 선택 편리.</p>
-              <a class="inline-map-link" href="https://www.google.com/maps/search/?api=1&query=びっくりドンキー+三宮店" target="_blank" rel="noopener">구글 지도 열기 →</a>
+              ${renderFoodLinks("28050426", "びっくりドンキー+三宮店")}
             </div>
           </div>
         </div>
@@ -663,55 +603,287 @@
       .join("");
   }
 
-  function initChecklist() {
+  /* 공유 체크리스트: 목록·마감일·완료 상태 모두 구글 시트 '체크리스트' 탭에서 불러옵니다 */
+  const CHECKLIST_CACHE_KEY = "kansai_2027_family_checklist_shared_v1";
+  const CHECKLIST_MAX_PARALLEL = 3;
+  const checklistState = {
+    items: null,          // 서버 기준 목록
+    stamp: 0,             // 적용된 서버 응답 시각 (늦게 도착한 옛 응답 무시용)
+    pending: new Map(),   // id -> { desired, sending, retries }
+    sending: 0,
+    fetching: null,
+    lastFetchAt: 0,
+    status: "loading",    // 'loading' | 'synced' | 'error'
+    signature: ""
+  };
+
+  function sanitizeChecklistItems(raw) {
+    if (!Array.isArray(raw)) return null;
+    return raw
+      .filter((it) => it && typeof it === "object" && typeof it.task === "string" && it.task.trim())
+      .map((it) => ({
+        id: typeof it.id === "string" ? it.id : "",
+        category: typeof it.category === "string" && it.category.trim() ? it.category : "기타",
+        task: it.task,
+        due: /^\d{4}-\d{2}-\d{2}$/.test(it.due) ? it.due : "",
+        done: it.done === true
+      }));
+  }
+
+  async function checklistRequest(options) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const url = options.method === "GET" ? `${data.voteApiUrl}?route=checklist` : data.voteApiUrl;
+      const res = await fetch(url, { ...options, signal: ctrl.signal });
+      if (!res.ok) throw new Error(`http_${res.status}`);
+      const json = await res.json();
+      if (!json || !json.ok) throw new Error((json && json.error) || "server_error");
+      const items = sanitizeChecklistItems(json.items);
+      if (!items) throw new Error("server_error");
+      return { items, stamp: Number(json.stamp) || 0 };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function applyChecklistSnapshot(snap) {
+    if (snap.stamp < checklistState.stamp) return;
+    checklistState.stamp = snap.stamp;
+    checklistState.items = snap.items;
+    try {
+      localStorage.setItem(CHECKLIST_CACHE_KEY, JSON.stringify(snap.items));
+    } catch (_) {}
+  }
+
+  function checklistErrorText(err) {
+    const code = err && err.message;
+    if (code === "sheet_missing") return "구글 시트에서 '체크리스트' 탭을 찾지 못했어요. 탭 이름을 확인해 주세요.";
+    if (code === "header_mismatch") return "시트 첫 줄 제목이 바뀌었어요. ID · 분류 · 할 일 · 마감일 · 완료 순서로 되돌려 주세요.";
+    if (code === "not_found") return "시트에서 삭제되었거나 바뀐 항목이에요. 최신 목록을 다시 불러옵니다.";
+    if (code === "busy") return "다른 가족이 저장하는 중이에요. 잠시 후 다시 눌러 주세요.";
+    return "체크리스트 서버에 연결하지 못했어요. 네트워크를 확인하고 새로고침을 눌러 주세요.";
+  }
+
+  function isChecklistDone(item) {
+    const p = checklistState.pending.get(item.id);
+    return p ? p.desired : item.done;
+  }
+
+  function checklistDueInfo(due) {
+    if (!due) return { label: "마감일 확인 필요", badge: "", late: false };
+    const [y, m, d] = due.split("-").map(Number);
+    const day = new Date(y, m - 1, d);
+    const now = new Date();
+    const diff = Math.round((day - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    return {
+      label: `${m}/${d} (${"일월화수목금토"[day.getDay()]})까지`,
+      badge: diff > 0 ? `D-${diff}` : diff === 0 ? "오늘" : "지남",
+      late: diff < 0
+    };
+  }
+
+  function groupChecklist(items) {
+    const dates = new Map();
+    items
+      .map((item, i) => ({ item, i }))
+      .sort((a, b) => (a.item.due || "9999").localeCompare(b.item.due || "9999") || a.i - b.i)
+      .forEach(({ item }) => {
+        if (!dates.has(item.due)) dates.set(item.due, new Map());
+        const cats = dates.get(item.due);
+        if (!cats.has(item.category)) cats.set(item.category, []);
+        cats.get(item.category).push(item);
+      });
+    return dates;
+  }
+
+  // 시트 값은 항상 textContent로만 넣어 HTML로 해석되지 않게 합니다
+  function makeEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function renderChecklistItem(item) {
+    const done = isChecklistDone(item);
+    const saving = checklistState.pending.has(item.id);
+    const li = makeEl("li", `check-item${done ? " checked" : ""}${saving ? " saving" : ""}`);
+    const label = makeEl("label");
+    const cb = makeEl("input");
+    cb.type = "checkbox";
+    cb.checked = done;
+    cb.disabled = !item.id;
+    cb.dataset.cid = item.id;
+    cb.addEventListener("change", () => setChecklistDone(item.id, cb.checked));
+    label.append(cb, makeEl("span", "check-text", item.task));
+    li.append(label);
+    return li;
+  }
+
+  function renderChecklist() {
     const listEl = document.getElementById("checklistEl");
+    if (!listEl) return;
+    const { items, pending, status } = checklistState;
+
+    const pill = document.getElementById("checklistSyncPill");
+    if (pill) {
+      const mode = pending.size ? "saving" : status;
+      pill.classList.toggle("is-saving", mode === "saving" || mode === "loading");
+      pill.classList.toggle("is-offline", mode === "error");
+      pill.textContent =
+        mode === "saving" ? "⏳ 구글 시트에 저장 중..."
+        : mode === "loading" ? "⏳ 최신 목록 불러오는 중..."
+        : mode === "error" ? `⚠️ 연결 안 됨${items ? " (마지막으로 받은 목록 표시 중)" : ""}`
+        : "🟢 가족 모두와 동기화됨";
+    }
+
+    const total = items ? items.length : 0;
+    const done = items ? items.filter(isChecklistDone).length : 0;
     const counterEl = document.getElementById("checklistCounter");
     const progressEl = document.getElementById("checklistProgress");
-    if (!listEl) return;
+    if (counterEl) counterEl.textContent = items ? `가족 공용 ${done} / ${total}` : "–";
+    if (progressEl) progressEl.style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
 
-    const STORAGE_KEY = "kansai_2027_family_checklist_v1";
-    let saved = {};
-    try {
-      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    } catch (_) {
-      saved = {};
-    }
+    const signature = items
+      ? JSON.stringify(items.map((it) => [it.id, it.category, it.task, it.due, isChecklistDone(it), pending.has(it.id)]))
+      : `empty:${status}`;
+    if (signature === checklistState.signature) return;
+    checklistState.signature = signature;
 
-    function updateProgress() {
-      const total = data.checklist.length;
-      const done = data.checklist.filter((item) => Boolean(saved[item.id])).length;
-      if (counterEl) counterEl.textContent = `${done} / ${total}`;
-      if (progressEl) progressEl.style.width = `${Math.round((done / total) * 100)}%`;
-    }
-
-    listEl.innerHTML = data.checklist
-      .map((item) => {
-        const checked = Boolean(saved[item.id]);
-        return `
-          <li class="check-item ${checked ? "checked" : ""}" data-cid="${item.id}">
-            <label>
-              <input type="checkbox" ${checked ? "checked" : ""} />
-              <span class="check-text"><span class="check-tag">[${item.tag}]</span>${item.text}</span>
-            </label>
-          </li>
-        `;
-      })
-      .join("");
-
-    listEl.querySelectorAll(".check-item").forEach((li) => {
-      const cb = li.querySelector('input[type="checkbox"]');
-      cb.addEventListener("change", () => {
-        const id = li.dataset.cid;
-        saved[id] = cb.checked;
-        li.classList.toggle("checked", cb.checked);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        } catch (_) {}
-        updateProgress();
+    const focusedId = listEl.contains(document.activeElement) ? document.activeElement.dataset.cid : "";
+    const frag = document.createDocumentFragment();
+    if (!total) {
+      const text = items ? "시트에 등록된 항목이 없어요."
+        : status === "error" ? "목록을 불러오지 못했어요. 위의 새로고침을 눌러 주세요."
+        : "목록을 불러오는 중이에요...";
+      frag.append(makeEl("p", "checklist-empty", text));
+    } else {
+      groupChecklist(items).forEach((cats, due) => {
+        const info = checklistDueInfo(due);
+        const all = [...cats.values()].flat();
+        const doneCount = all.filter(isChecklistDone).length;
+        const section = makeEl("section", "check-date");
+        const head = makeEl("div", "check-date-head");
+        head.append(makeEl("h4", "check-date-title", info.label));
+        if (info.badge && doneCount < all.length) {
+          head.append(makeEl("span", `check-date-badge${info.late ? " late" : ""}`, info.badge));
+        }
+        head.append(makeEl("span", "check-date-count", `${doneCount} / ${all.length}`));
+        const grid = makeEl("div", "check-cats");
+        cats.forEach((list, category) => {
+          const box = makeEl("div", "check-cat");
+          box.append(makeEl("h5", "check-cat-title", category));
+          const ul = makeEl("ul", "checklist");
+          list.forEach((item) => ul.append(renderChecklistItem(item)));
+          box.append(ul);
+          grid.append(box);
+        });
+        section.append(head, grid);
+        frag.append(section);
       });
-    });
+    }
+    listEl.replaceChildren(frag);
+    if (focusedId) {
+      const again = [...listEl.querySelectorAll("input[data-cid]")].find((el) => el.dataset.cid === focusedId);
+      if (again) again.focus({ preventScroll: true });
+    }
+  }
 
-    updateProgress();
+  function setChecklistDone(id, done) {
+    if (!id) return;
+    const p = checklistState.pending.get(id);
+    if (p) p.desired = done;
+    else checklistState.pending.set(id, { desired: done, sending: false, retries: 0 });
+    renderChecklist();
+    pumpChecklistSaves();
+  }
+
+  function pumpChecklistSaves() {
+    for (const [id, p] of checklistState.pending) {
+      if (checklistState.sending >= CHECKLIST_MAX_PARALLEL) return;
+      if (!p.sending) sendChecklistSave(id, p);
+    }
+  }
+
+  async function sendChecklistSave(id, p) {
+    const sent = p.desired;
+    p.sending = true;
+    checklistState.sending += 1;
+    let failure = null;
+    try {
+      const snap = await checklistRequest({
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        keepalive: true,
+        body: JSON.stringify({ action: "checklist.set", id, done: sent })
+      });
+      applyChecklistSnapshot(snap);
+      if (p.desired === sent) checklistState.pending.delete(id);
+      checklistState.status = "synced";
+    } catch (err) {
+      if (err && err.message === "busy" && p.retries < 2) {
+        p.retries += 1;
+        await new Promise((r) => setTimeout(r, 1200));
+      } else {
+        failure = err;
+        checklistState.pending.delete(id); // 화면을 서버 기준 값으로 되돌림
+      }
+    }
+    p.sending = false;
+    checklistState.sending -= 1;
+    if (failure) {
+      checklistState.status = "error";
+      showToast(`저장하지 못해 되돌렸어요. ${checklistErrorText(failure)}`);
+      fetchChecklist();
+    }
+    renderChecklist();
+    pumpChecklistSaves();
+  }
+
+  function fetchChecklist(showNotice = false) {
+    if (!checklistState.fetching) {
+      checklistState.lastFetchAt = Date.now();
+      if (checklistState.status !== "synced") checklistState.status = "loading";
+      renderChecklist();
+      checklistState.fetching = checklistRequest({ method: "GET", cache: "no-store" })
+        .then((snap) => {
+          applyChecklistSnapshot(snap);
+          checklistState.status = "synced";
+          return null;
+        })
+        .catch((err) => {
+          checklistState.status = "error";
+          return err;
+        })
+        .finally(() => {
+          checklistState.fetching = null;
+          renderChecklist();
+        });
+    }
+    if (showNotice) {
+      checklistState.fetching.then((err) => {
+        showToast(err ? checklistErrorText(err) : "최신 체크리스트를 불러왔어요!");
+      });
+    }
+    return checklistState.fetching;
+  }
+
+  function initChecklist() {
+    if (!document.getElementById("checklistEl")) return;
+    try {
+      checklistState.items = sanitizeChecklistItems(JSON.parse(localStorage.getItem(CHECKLIST_CACHE_KEY) || "null"));
+    } catch (_) {}
+    document.getElementById("checklistRefreshBtn")?.addEventListener("click", () => fetchChecklist(true));
+
+    const refetchOnReturn = () => {
+      if (document.visibilityState === "visible" && Date.now() - checklistState.lastFetchAt > 4000) fetchChecklist();
+    };
+    document.addEventListener("visibilitychange", refetchOnReturn);
+    window.addEventListener("focus", refetchOnReturn);
+    window.addEventListener("pageshow", (e) => e.persisted && refetchOnReturn());
+    window.addEventListener("online", refetchOnReturn);
+    fetchChecklist();
   }
 
   /* ---------- 7.5. Family Poll & Live Google Sheets Sync ---------- */

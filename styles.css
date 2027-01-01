@@ -1521,58 +1521,17 @@ button {
   margin: 0 0 8px;
 }
 
-/* Dinner comparison photos (example dishes, credited per photo) */
-.food-photos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 8px 0 6px;
-}
-
-.food-photo {
-  margin: 0;
-  min-width: 0;
-}
-
-.food-photo img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg-alt);
-}
-
-.food-photo figcaption {
+/* Dinner comparison links (restaurant photo albums + map) */
+.food-links {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin-top: 5px;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.food-photo-place {
+.food-links-src {
   font-size: 0.74rem;
-}
-
-.food-photo-credit {
-  font-size: 0.68rem;
   color: var(--ink-3);
-}
-
-.food-photo-credit a {
-  color: inherit;
-  text-decoration: underline;
-}
-
-.food-photo-note {
-  font-size: 0.76rem;
-  color: var(--ink-2);
-  margin: 0 0 8px;
+  margin: 7px 0 0;
 }
 
 /* Interactive Budget Box */
@@ -1943,7 +1902,7 @@ button {
 /* ==================== PREP SECTION ==================== */
 .prep-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -1996,6 +1955,11 @@ button {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+}
+
+.checklist-head .card-title,
+.checklist-head .card-sub {
+  word-break: keep-all;
 }
 
 .checklist-counter {
@@ -2074,6 +2038,91 @@ button {
   font-weight: 800;
   color: var(--amber);
   margin-right: 6px;
+}
+
+.check-item.saving {
+  opacity: 0.65;
+}
+
+.check-item .check-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.checklist-note {
+  margin: 0 0 14px;
+}
+
+.checklist-empty {
+  margin: 0;
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 0.87rem;
+  color: var(--ink-3);
+}
+
+.check-date + .check-date {
+  margin-top: 24px;
+}
+
+.check-date-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--navy);
+}
+
+.check-date-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.check-date-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--navy-soft);
+  color: var(--navy);
+}
+
+.check-date-badge.late {
+  background: #fbe9e7;
+  color: var(--crimson);
+}
+
+.check-date-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.check-cats {
+  columns: 2;
+  column-gap: 18px;
+}
+
+.check-cat {
+  break-inside: avoid;
+  margin-bottom: 14px;
+}
+
+.check-cat-title {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--amber);
+}
+
+@media (max-width: 760px) {
+  .check-cats {
+    columns: 1;
+  }
 }
 
 /* ==================== FOOTER ==================== */
