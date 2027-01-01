@@ -1462,6 +1462,30 @@ button {
   font-size: 0.83rem;
 }
 
+.powered-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(244, 198, 130, 0.12);
+  border: 1px solid rgba(244, 198, 130, 0.34);
+  font-size: 0.78rem;
+  color: rgba(248, 246, 241, 0.86);
+  letter-spacing: 0.02em;
+}
+
+.powered-badge strong {
+  color: #f7d59c;
+  font-weight: 700;
+}
+
+.powered-spark {
+  color: #f4c682;
+  font-size: 0.85rem;
+}
+
 .back-top {
   padding: 8px 14px;
   border-radius: 999px;
