@@ -274,6 +274,7 @@ window.TRIP_DATA = {
           badge: "한큐 특급 · 28분 (개선)",
           cost: "4인 1,320엔",
           title: "한큐 오사카우메다역 → 한큐 고베산노미야역",
+          bonusAfter: "day5MorningOptions",
           thumb: "images/sannomiya.jpg",
           thumbAlt: "한큐 고베산노미야역",
           body: "JR 대신 한큐 특급을 이용하면 숙소 출발도 편하고, 스테이크랜드 고베관 바로 앞(서쪽 출구 도보 1~2분)에 내려 4인 360엔도 절약됩니다.",
@@ -329,6 +330,48 @@ window.TRIP_DATA = {
       ]
     }
   ],
+
+  day5MorningOptions: {
+    kicker: "OPTIONAL MORNING · 체력 여유 시",
+    title: "🌅 체력 여유 시 · 고베 아침 선택 코스 3선",
+    sub: "9:30 출발이 기본이지만, 아침 컨디션이 좋다면 40분~1시간 15분만 일찍 출발해 스테이크랜드(10:40 대기) 전에 한 곳을 더 즐길 수 있어요!",
+    items: [
+      {
+        tag: "선택 ① · 도보 3분 · 가장 부담 적음",
+        thumb: "images/ikuta-shrine.jpg",
+        thumbAlt: "고베 이쿠타 신사 본전",
+        title: "이쿠타 신사 (生田神社)",
+        meta: "우메다 08:50 출발 · 07:00 개문 · 무료 (물 점괘 1회 300엔)",
+        desc: "스테이크랜드에서 도보 3분 거리의 1,800년 붉은 신사와 도심 숲(이쿠타노모리). 숲속 연못에 종이를 담가 운세를 보는 물 점괘(水みくじ, 10:00~)가 아이들에게 인기! 추가 교통비 0원.",
+        links: [
+          { label: "이쿠타 신사 지도", url: "https://www.google.com/maps/search/?api=1&query=生田神社+神戸" }
+        ]
+      },
+      {
+        tag: "선택 ② · 고베 감성 · 1시간 30분",
+        thumb: "images/kitano-starbucks.jpg",
+        thumbAlt: "스타벅스 고베 기타노이진칸점 북야이야기관 외관",
+        title: "기타노 이진칸 & 양옥 스타벅스",
+        meta: "우메다 08:15 출발 · 스벅 08:00~ · 4인 약 3,500~4,000엔",
+        desc: "산노미야에서 올라갈 때만 택시(5분·~1,000엔)로 직행! 1907년 등록유형문화재 양옥 스타벅스 + 기타노 텐만신사(무료 전망) 산책 후 내리막 도보 12분으로 스테이크랜드 도착. ※ 1/19은 제3화요일이라 '풍향계의 관' 내부 휴관(외관·거리 산책 가능).",
+        links: [
+          { label: "기타노이진칸 스타벅스", url: "https://www.google.com/maps/search/?api=1&query=スターバックス+神戸北野異人館店" },
+          { label: "기타노 텐만신사", url: "https://www.google.com/maps/search/?api=1&query=北野天満神社" }
+        ]
+      },
+      {
+        tag: "선택 ③ · 노포 모닝 카페 · 도보 6분",
+        thumb: "images/nishimura-coffee.jpg",
+        thumbAlt: "고베 니시무라 커피점 나카야마테 본점",
+        title: "고베 니시무라 커피점 나카야마테 본점",
+        meta: "우메다 08:15~30 출발 · 08:30~ · 모닝 1인 1,150엔",
+        desc: "1948년 창업한 유럽 산장풍 고베 전설의 커피하우스(화요일 정상 영업). 오픈토스트·샐러드/과일펀치 모닝 세트가 유명. 11시 고베규 런치를 위해 2세트+음료 2잔처럼 가볍게 나누어 드시는 걸 추천!",
+        links: [
+          { label: "니시무라 커피 나카야마테 본점", url: "https://www.google.com/maps/search/?api=1&query=神戸にしむら珈琲店+中山手本店" }
+        ]
+      }
+    ]
+  },
 
   day1Budget: {
     baseItems: [

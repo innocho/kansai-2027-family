@@ -2357,11 +2357,151 @@ button {
   align-items: start;
 }
 
+/* ==================== DAY 5 OPTIONAL MORNING SPOTS ==================== */
+.tl-bonus-slot {
+  position: relative;
+  margin: 0 0 18px;
+}
+
+.tl-bonus-dot {
+  width: 24px !important;
+  height: 24px !important;
+  left: -34px !important;
+  top: 16px !important;
+  border-radius: 50%;
+  background: var(--jade) !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 0 3px var(--jade-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.tl-bonus-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #fafdf9 0%, #f4f8f5 100%);
+  border: 1.5px solid #c2dfd3;
+  box-shadow: 0 6px 20px rgba(28, 122, 92, 0.07);
+}
+
+.tl-bonus-head {
+  margin-bottom: 14px;
+}
+
+.tl-bonus-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--jade);
+  background: var(--jade-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.tl-bonus-title {
+  margin: 0 0 4px;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.tl-bonus-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.tl-bonus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.bonus-spot-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.bonus-spot-img-wrap {
+  width: 100%;
+  height: 152px;
+  background: var(--bg-alt);
+  overflow: hidden;
+}
+
+.bonus-spot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bonus-spot-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 13px 14px 14px;
+}
+
+.bonus-spot-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: #965412;
+  background: var(--amber-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.bonus-spot-title {
+  margin: 0 0 4px;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.35;
+}
+
+.bonus-spot-meta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--jade);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.bonus-spot-desc {
+  margin: 0 0 10px;
+  font-size: 0.81rem;
+  color: var(--ink-2);
+  line-height: 1.55;
+  flex: 1 1 auto;
+}
+
+.bonus-spot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 900px) {
   .overview-grid,
   .vote-layout,
   .vote-summary-grid,
+  .tl-bonus-grid,
   .day-extras-grid,
   .prep-grid {
     grid-template-columns: 1fr;
@@ -2439,11 +2579,13 @@ button {
     height: 156px;
   }
 
-  .tl-poll-card {
+  .tl-poll-card,
+  .tl-bonus-card {
     padding: 15px 14px;
   }
 
-  .tl-poll-dot {
+  .tl-poll-dot,
+  .tl-bonus-dot {
     left: -30px !important;
   }
 

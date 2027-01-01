@@ -244,6 +244,48 @@
           const pollSlotHtml = item.pollAfter
             ? `<div class="tl-poll-slot" id="poll-${item.pollAfter}" data-poll-slot="${item.pollAfter}"></div>`
             : "";
+          const bonusData = item.bonusAfter ? data[item.bonusAfter] : null;
+          const bonusSlotHtml = bonusData
+            ? `
+              <div class="tl-bonus-slot" id="bonus-${item.bonusAfter}">
+                <span class="tl-dot tl-bonus-dot" aria-hidden="true">🌅</span>
+                <div class="tl-bonus-card">
+                  <div class="tl-bonus-head">
+                    <span class="tl-bonus-kicker">${bonusData.kicker}</span>
+                    <h3 class="tl-bonus-title">${bonusData.title}</h3>
+                    <p class="tl-bonus-sub">${bonusData.sub}</p>
+                  </div>
+                  <div class="tl-bonus-grid">
+                    ${bonusData.items
+                      .map(
+                        (sp) => `
+                          <article class="bonus-spot-card">
+                            <div class="bonus-spot-img-wrap">
+                              <img class="bonus-spot-img" src="${sp.thumb}" alt="${sp.thumbAlt || sp.title}" loading="lazy" />
+                            </div>
+                            <div class="bonus-spot-body">
+                              <span class="bonus-spot-tag">${sp.tag}</span>
+                              <h4 class="bonus-spot-title">${sp.title}</h4>
+                              <div class="bonus-spot-meta">${sp.meta}</div>
+                              <p class="bonus-spot-desc">${sp.desc}</p>
+                              <div class="bonus-spot-links">
+                                ${sp.links
+                                  .map(
+                                    (lk) =>
+                                      `<a class="pill-link" href="${lk.url}" target="_blank" rel="noopener">📍 ${lk.label}</a>`
+                                  )
+                                  .join("")}
+                              </div>
+                            </div>
+                          </article>
+                        `
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              </div>
+            `
+            : "";
           return `
             <article class="tl-item ${item.highlight ? "highlight" : ""}">
               <span class="tl-dot" aria-hidden="true"></span>
@@ -265,6 +307,7 @@
               ${linksHtml}
             </article>
             ${pollSlotHtml}
+            ${bonusSlotHtml}
           `;
         })
         .join("");
